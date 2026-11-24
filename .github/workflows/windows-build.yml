@@ -1,0 +1,116 @@
+name: Build and verify Windows desktop
+on:
+  workflow_dispatch:
+    inputs:
+      verify_models:
+        description: 'Also run real-model checks and the installed Windows acceptance test'
+        type: boolean
+        required: false
+        default: false
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore verified existing VocabCast source
+        shell: pwsh
+        run: |
+          $archive=Join-Path $pwd 'VocabCast_0.1.0_Recovery.zip'
+          $expected='e8cfc62bc9d10e30ccc0eed8d2d5c668ccab402f983b9aeda6dfd9bac886a9e6'
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Source archive checksum mismatch.' }
+          $stage=Join-Path $env:RUNNER_TEMP 'vocabcast-existing-source'
+          Expand-Archive -LiteralPath $archive -DestinationPath $stage -Force
+          Get-ChildItem -LiteralPath (Join-Path $stage 'VocabCast') -Force | Copy-Item -Destination $pwd -Recurse -Force
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Compile source, run tests, bundle runtime, compile installer
+        id: compile
+        shell: pwsh
+        run: ./scripts/build-windows.ps1
+      - name: Make the compiled installer available before large model downloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocabCast-Windows-x64-Installer
+          path: release/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Provision real free models for acceptance tests
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.verify_models }}
+        shell: pwsh
+        run: |
+          .venv\Scripts\python.exe -m vocabcast --provision-models --accept-model-downloads --models-dir "${{ runner.temp }}\vocabcast-models"
+          if ($LASTEXITCODE -ne 0) { throw 'Real model provisioning failed.' }
+      - name: Portable frozen executable acceptance without developer PATH
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.verify_models }}
+        shell: pwsh
+        run: |
+          $oldPath=$env:PATH
+          $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
+          $env:QT_QPA_PLATFORM='offscreen'
+          $report=Join-Path $pwd 'release\frozen-acceptance.json'
+          $process=Start-Process -FilePath '.\dist\VocabCast\VocabCast.exe' -ArgumentList @('--self-test','--models-dir',"${{ runner.temp }}\vocabcast-models",'--report',"`"$report`"") -Wait -PassThru
+          $env:PATH=$oldPath
+          if ($process.ExitCode -ne 0 -or !(Test-Path $report)) { throw 'Frozen application acceptance failed.' }
+          if (!(Get-Content $report -Raw | ConvertFrom-Json).passed) { throw 'Frozen report did not pass.' }
+      - name: Upload real-model verification reports
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.verify_models) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocabCast-Windows-model-verification
+          path: release/*acceptance.json
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocabCast-failure-diagnostics
+          path: |
+            release/
+            build/VocabCast/warn-VocabCast.txt
+  clean-install:
+    needs: build
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.verify_models }}
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: VocabCast-Windows-x64-Installer
+          path: downloaded
+      - name: Install as a normal user, provision models in bundled runtime, test without developer tools
+        shell: pwsh
+        run: |
+          $installer=Get-ChildItem downloaded -Filter '*Setup.exe' -Recurse | Select-Object -First 1
+          if (!$installer) { throw 'Installer artifact missing.' }
+          $appdir=Join-Path $env:LOCALAPPDATA 'Programs\VocabCast-acceptance'
+          $install=Start-Process -FilePath $installer.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$appdir`"") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'Installer failed.' }
+          $exe=Join-Path $appdir 'VocabCast.exe'
+          $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"
+          $env:QT_QPA_PLATFORM='offscreen'
+          $models=Join-Path $env:TEMP 'vocabcast-clean-models'
+          $download=Start-Process -FilePath $exe -ArgumentList @('--provision-models','--accept-model-downloads','--models-dir',"`"$models`"") -Wait -PassThru
+          if ($download.ExitCode -ne 0) { throw 'Bundled model downloader failed.' }
+          $report=Join-Path $env:TEMP 'vocabcast-clean-acceptance.json'
+          $check=Start-Process -FilePath $exe -ArgumentList @('--self-test','--models-dir',"`"$models`"",'--report',"`"$report`"") -Wait -PassThru
+          if ($check.ExitCode -ne 0 -or !(Test-Path $report)) { throw 'Installed application failed acceptance.' }
+          $result=Get-Content $report -Raw | ConvertFrom-Json
+          if (!$result.passed) { throw 'Installed acceptance report did not pass.' }
+          Copy-Item $report 'clean-windows-acceptance.json'
+          $uninstall=Start-Process -FilePath (Join-Path $appdir 'unins000.exe') -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { throw 'Uninstallation failed.' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: VocabCast-clean-Windows-verification
+          path: clean-windows-acceptance.json
+          if-no-files-found: warn
+
