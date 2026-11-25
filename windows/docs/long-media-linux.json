@@ -1,0 +1,10 @@
+{
+  "test": "actual decode of 6h01m synthetic silence, no ASR; not a six-hour speech benchmark",
+  "duration_seconds": 21660.0,
+  "chunks": 361,
+  "maximum_pcm_chunk_bytes": 3904000,
+  "peak_rss_bytes": 66355200,
+  "rss_growth_bytes": 17145856,
+  "elapsed_seconds": 16.66,
+  "passed": true
+}

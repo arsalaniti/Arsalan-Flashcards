@@ -1,0 +1,11 @@
+{
+  "fixture": "330-second repeated real JFK speech, locally re-encoded MP3",
+  "passed": true,
+  "checkpoint_after_cancellation": 1,
+  "completed_chunks": 6,
+  "transcript_segments": 37,
+  "distinct_candidates": 5,
+  "maximum_frequency": 42,
+  "cards_generated": 3,
+  "elapsed_seconds": 44.16
+}

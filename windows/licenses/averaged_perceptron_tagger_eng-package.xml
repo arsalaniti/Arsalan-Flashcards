@@ -1,0 +1,2 @@
+<package id="averaged_perceptron_tagger_eng" name="Averaged Perceptron Tagger (JSON)" languages="English" license="MIT License" webpage="https://github.com/sloria/textblob-aptagger" unzip="1" unzipped_size="5703817" size="1539115" checksum="729e2255f83045670374180de9bdb613" sha256_checksum="6025f530624335c67d6547d44757b357b4e79bae030a0383e9887a92c1718f0b" subdir="taggers" url="https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/taggers/averaged_perceptron_tagger_eng.zip" />
+    

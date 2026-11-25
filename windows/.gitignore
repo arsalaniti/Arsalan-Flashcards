@@ -1,0 +1,16 @@
+.venv/
+.build-env/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+release/
+*.egg-info/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+temporary/
+models/
+

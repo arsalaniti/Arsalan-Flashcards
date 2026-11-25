@@ -1,0 +1,122 @@
+[
+  {
+    "path": "vocabcast/assets/Vazirmatn-OFL.txt",
+    "sha256": "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31",
+    "size": 4391
+  },
+  {
+    "path": "vocabcast/assets/Vazirmatn-Regular.ttf",
+    "sha256": "b69fd4c680b8f3f225feabcc655a2c585d97627b8f5f5c0f9985e894069f3a56",
+    "size": 122752
+  },
+  {
+    "path": "vocabcast/assets/bilingual.json",
+    "sha256": "949bc705fa90025eaf6b324be71c9addb2bbb880698f943a12e6fe91994ffc64",
+    "size": 12582
+  },
+  {
+    "path": "vocabcast/assets/bilingual_senses.json",
+    "sha256": "976feb1ee1274f08e09302787c15f62c4226446393a33255b166f849daca0753",
+    "size": 26674
+  },
+  {
+    "path": "vocabcast/assets/cefr-attribution.md",
+    "sha256": "8b69f7366fa3c7be328cb9ba02ceb7b3725697f36125bb75b85131d664b5e359",
+    "size": 1956
+  },
+  {
+    "path": "vocabcast/assets/cefrj.csv",
+    "sha256": "b0dd3c635f1c9a4fdf1490c7e5b7c48e8bbe55b652ad0c9860a95f98e10ae498",
+    "size": 233214
+  },
+  {
+    "path": "vocabcast/assets/demo.txt",
+    "sha256": "145a54fad27a07c965a0b271c2e49b5ecbc29ca34ff5a4cfbe8b82fd46338d5c",
+    "size": 900
+  },
+  {
+    "path": "vocabcast/assets/help-fa.md",
+    "sha256": "4aa9efb1e6874b932248664157d9713dbcdf09fc5c2b0c59fda0257e7f4db415",
+    "size": 8868
+  },
+  {
+    "path": "vocabcast/assets/icon.png",
+    "sha256": "b54146e6559c43ddcd6d28cf5b675742ecff9d32d1eb1dec763e0052adf30bc4",
+    "size": 10826
+  },
+  {
+    "path": "vocabcast/assets/icon.svg",
+    "sha256": "441cc04bb5b01eda75a66d8f3d78870a5f4487a7f00fc05ec3d4707fd60b97ab",
+    "size": 723
+  },
+  {
+    "path": "vocabcast/assets/locales/en.json",
+    "sha256": "3d4c0d9fb0556b60cdc19c40254314440055e342582573bafa373cf09ae0f7c9",
+    "size": 310
+  },
+  {
+    "path": "vocabcast/assets/locales/fa.json",
+    "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "size": 3
+  },
+  {
+    "path": "vocabcast/assets/model_catalog.json",
+    "sha256": "3fdbd3a7cdcec9f34650ccc71fdb409dfb080f35972a25f931d16fd1f6a07c91",
+    "size": 3227
+  },
+  {
+    "path": "vocabcast/assets/nltk_data/corpora/cmudict.zip",
+    "sha256": "d07cca47fd72ad32ea9d8ad1219f85301eeaf4568f8b6b73747506a71fb5afd6",
+    "size": 896069
+  },
+  {
+    "path": "vocabcast/assets/nltk_data/corpora/wordnet.zip",
+    "sha256": "cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59",
+    "size": 10775600
+  },
+  {
+    "path": "vocabcast/assets/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.classes.json",
+    "sha256": "d152ffa69d45b8357276341a3d592c6c025911d52ec0d9068d4f382560dd48b6",
+    "size": 285
+  },
+  {
+    "path": "vocabcast/assets/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.tagdict.json",
+    "sha256": "4c713731cb06727736962bc8cd94ad919217a040e76691059af99bc0c2c9c246",
+    "size": 25788
+  },
+  {
+    "path": "vocabcast/assets/nltk_data/taggers/averaged_perceptron_tagger_eng/averaged_perceptron_tagger_eng.weights.json",
+    "sha256": "789e8e35f6fac656d9b7eccea29ba4e8a137cbb5b525dd31f39e4291a9e80832",
+    "size": 5677744
+  },
+  {
+    "path": "vocabcast/assets/octanove.csv",
+    "sha256": "18c33a407f2f89f7b8de9671c6d45fe3ea0bce45e7d2d7dcaab48d73e0f7b380",
+    "size": 46462
+  },
+  {
+    "path": "vocabcast/assets/smoke/jfk.mkv",
+    "sha256": "0309138b0fb3423b8eb6f91a36fabb0cd10f233040d592c4a02db1f580374dda",
+    "size": 102324
+  },
+  {
+    "path": "vocabcast/assets/smoke/jfk.mp3",
+    "sha256": "cdca8f1cb405cc315fcb0f90206b43b8b5bb2f4b4d08ae24364815899ae4ea04",
+    "size": 33488
+  },
+  {
+    "path": "vocabcast/assets/smoke/jfk.mp4",
+    "sha256": "eecee184446c01c5d0ccc7470b13f8d6c7e8f3a15d28d9455ea84ff27edc8c30",
+    "size": 105199
+  },
+  {
+    "path": "vocabcast/assets/smoke/jfk.wav",
+    "sha256": "59dfb9a4acb36fe2a2affc14bacbee2920ff435cb13cc314a08c13f66ba7860e",
+    "size": 352078
+  },
+  {
+    "path": "vocabcast/assets/theme.qss",
+    "sha256": "9aa8d6fcf0107e25bd1cfacc108a5b119bd7d8e7a6800f17ae35b2480f0b8703",
+    "size": 3170
+  }
+]

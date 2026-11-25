@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "models": {
+    "whisper-tiny": {
+      "label": "whisper-tiny",
+      "repo": "Systran/faster-whisper-tiny",
+      "revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+      "license": "MIT",
+      "files": [
+        {
+          "name": "config.json",
+          "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/config.json",
+          "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8",
+          "size": 2249
+        },
+        {
+          "name": "model.bin",
+          "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/model.bin",
+          "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1",
+          "size": 75538270
+        },
+        {
+          "name": "tokenizer.json",
+          "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/tokenizer.json",
+          "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+          "size": 2203239
+        },
+        {
+          "name": "vocabulary.txt",
+          "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/vocabulary.txt",
+          "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+          "size": 459861
+        }
+      ]
+    },
+    "translate-en-fa": {
+      "label": "translate-en-fa",
+      "repo": "JustFrederik/m2m_100_418m_ct2_int8",
+      "revision": "1aeed44db4dd61a486bba44acf54c76507082a2c",
+      "license": "MIT",
+      "files": [
+        {
+          "name": "config.json",
+          "url": "https://huggingface.co/JustFrederik/m2m_100_418m_ct2_int8/resolve/1aeed44db4dd61a486bba44acf54c76507082a2c/config.json",
+          "sha256": "531f7f8d8bf8b73a1580b73c04b58bf134ac490284f4f7af6c20ad238499ae37",
+          "size": 158
+        },
+        {
+          "name": "model.bin",
+          "url": "https://huggingface.co/JustFrederik/m2m_100_418m_ct2_int8/resolve/1aeed44db4dd61a486bba44acf54c76507082a2c/model.bin",
+          "sha256": "6c8ef4e814a02d5947ab80710f93f3d4e776bf4b668ab3bb7996ff050b69d111",
+          "size": 490667638
+        },
+        {
+          "name": "shared_vocabulary.txt",
+          "url": "https://huggingface.co/JustFrederik/m2m_100_418m_ct2_int8/resolve/1aeed44db4dd61a486bba44acf54c76507082a2c/shared_vocabulary.txt",
+          "sha256": "bd440aa21b8ca3453fc792a0018a1f3fe68b3464aadddd4d16a4b72f73c86d8c",
+          "size": 1159930
+        },
+        {
+          "name": "vocab.json",
+          "url": "https://huggingface.co/facebook/m2m100_418M/resolve/55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636/vocab.json",
+          "size": 3708092,
+          "sha256": "b6e77e474aeea8f441363aca7614317c06381f3eacfe10fb9856d5081d1074cc"
+        },
+        {
+          "name": "sentencepiece.bpe.model",
+          "url": "https://huggingface.co/facebook/m2m100_418M/resolve/55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636/sentencepiece.bpe.model",
+          "size": 2423393,
+          "sha256": "d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a"
+        }
+      ]
+    }
+  }
+}

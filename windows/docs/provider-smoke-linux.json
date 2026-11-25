@@ -1,0 +1,42 @@
+[
+  {
+    "provider_test": "direct-public-wav",
+    "url": "https://raw.githubusercontent.com/ggerganov/whisper.cpp/master/samples/jfk.wav",
+    "outcome": "success",
+    "title": "jfk",
+    "segments": 0,
+    "episodes": 0,
+    "media_received": true,
+    "elapsed_seconds": 5.73
+  },
+  {
+    "provider_test": "public-podcast-rss",
+    "url": "https://feeds.npr.org/510289/podcast.xml",
+    "outcome": "success",
+    "title": "Planet Money",
+    "segments": 0,
+    "episodes": 355,
+    "media_received": false,
+    "elapsed_seconds": 4.89
+  },
+  {
+    "provider_test": "public-podcast-rss-second",
+    "url": "https://feeds.twit.tv/sn.xml",
+    "outcome": "success",
+    "title": "Security Now (Audio)",
+    "segments": 0,
+    "episodes": 20,
+    "media_received": false,
+    "elapsed_seconds": 4.33
+  },
+  {
+    "provider_test": "youtube-public-captions",
+    "url": "https://www.youtube.com/watch?v=arj7oStGLkU",
+    "outcome": "success",
+    "title": "Inside the Mind of a Master Procrastinator | Tim Urban | TED",
+    "segments": 315,
+    "episodes": 0,
+    "media_received": false,
+    "elapsed_seconds": 12.18
+  }
+]

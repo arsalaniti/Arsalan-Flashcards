@@ -1,0 +1,7 @@
+{
+  "test": "Non-English French speech rejection",
+  "source": "https://github.com/Uberi/speech_recognition/tree/master/examples",
+  "download_status": 200,
+  "passed": true,
+  "outcome": "این بخش انگلیسی تشخیص داده نشد. متن انگلیسی وارد کن یا فایل را بررسی کن."
+}
