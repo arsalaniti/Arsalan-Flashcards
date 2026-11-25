@@ -1,0 +1,31 @@
+name: Preserve editable Windows source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/windows-source.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  import-source:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Copy the existing 0.2.1 release to the Windows source directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -d windows ]]; then exit 0; fi
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          unzip -q VocabCast_0.2.1_Source.zip -d "$stage"
+          test -f "$stage/VocabCast/README.md"
+          test -d "$stage/VocabCast/vocabcast"
+          mv "$stage/VocabCast" windows
+          git add -f windows
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Preserve editable VocabCast Windows 0.2.1 source'
+          git push origin HEAD:main
