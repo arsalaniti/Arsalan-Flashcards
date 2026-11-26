@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - 'windows/**'
-      - '.github/workflows/windows-release.yml'
   workflow_dispatch:
 
 permissions:
@@ -35,6 +34,22 @@ jobs:
           git check-attr text -- windows/vocabcast/assets/Vazirmatn-OFL.txt | grep -F ': text: unset'
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Create and verify the source archive with the committed bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c core.autocrlf=false archive --format=zip --prefix=VocabCast/ -o VocabCast_0.3.1_Source.zip HEAD:windows
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          unzip -q VocabCast_0.3.1_Source.zip -d "$stage"
+          (cd "$stage/VocabCast" && sha256sum --quiet -c SOURCE_SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VocabCast-0.3.1-Windows-Source
+          path: VocabCast_0.3.1_Source.zip
+          if-no-files-found: error
+          retention-days: 90
+
   build:
     needs: source
     runs-on: windows-2022
@@ -62,16 +77,11 @@ jobs:
           }
       - name: Run tests and compile the Windows installer
         run: ./scripts/build-windows.ps1
-      - name: Archive the source used for this installer
-        run: |
-          git -C .. archive --format=zip --prefix=VocabCast/ -o windows/release/VocabCast_0.3.1_Source.zip HEAD:windows
-          if ($LASTEXITCODE -ne 0) { throw 'Source archive failed.' }
       - uses: actions/upload-artifact@v4
         with:
           name: VocabCast-0.3.1-Windows-x64-Installer
           path: |
             windows/release/*Setup.exe
-            windows/release/*Source.zip
             windows/release/SHA256SUMS.txt
             windows/release/build-status.json
             windows/release/unit-tests.xml
@@ -167,6 +177,10 @@ jobs:
         with:
           name: VocabCast-0.3.1-Installed-Windows-screens-and-tests
           path: desktop-proof
+      - uses: actions/download-artifact@v4
+        with:
+          name: VocabCast-0.3.1-Windows-Source
+          path: source
       - name: Publish a private repository pre-release
         shell: bash
         env:
@@ -177,13 +191,13 @@ jobs:
           tag=v0.3.1-windows
           stage=$(mktemp -d)
           trap 'rm -rf "$stage"' EXIT
-          unzip -q installer/VocabCast_0.3.1_Source.zip -d "$stage"
+          unzip -q source/VocabCast_0.3.1_Source.zip -d "$stage"
           (cd "$stage/VocabCast" && sha256sum --quiet -c SOURCE_SHA256SUMS.txt)
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$RELEASE_COMMIT" \
               --title 'VocabCast 0.3.1 · Windows x64' --prerelease \
               --notes 'Contextual Persian translation checks, bilingual examples, and safer card editing. Built and tested on separate Windows runners.'
           fi
-          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber installer/*Setup.exe installer/*Source.zip installer/SHA256SUMS.txt \
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber installer/*Setup.exe source/*Source.zip installer/SHA256SUMS.txt \
             installer/unit-tests.xml verification/translation-holdout-030.json verification/translation-holdout-031.json \
             verification/frozen-acceptance.json desktop-proof/desktop-smoke.json

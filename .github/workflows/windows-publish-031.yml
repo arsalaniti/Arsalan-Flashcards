@@ -1,0 +1,85 @@
+name: Publish the verified Windows 0.3.1 release
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/windows-publish-031.yml]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TESTED_RUN: '45845664447'
+      TESTED_COMMIT: '8fefdd3536478135924f4ef0334c8dab335e50f8'
+    steps:
+      - name: Wait for successful Windows build and clean installation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TESTED_RUN/jobs")
+            if jq -e '[.jobs[] | select(.name == "build" or .name == "clean-install") | .conclusion] | any(. == "failure" or . == "cancelled")' <<<"$jobs" >/dev/null; then
+              echo 'A required Windows check failed.'
+              exit 1
+            fi
+            if jq -e '[.jobs[] | select(.name == "build" or .name == "clean-install") | .conclusion] | length == 2 and all(. == "success")' <<<"$jobs" >/dev/null; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo 'Timed out waiting for Windows verification.'
+          exit 1
+      - uses: actions/checkout@v5
+        with:
+          ref: '8fefdd3536478135924f4ef0334c8dab335e50f8'
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.TESTED_RUN }}
+          name: VocabCast-0.3.1-Windows-x64-Installer
+          path: installer
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.TESTED_RUN }}
+          name: VocabCast-0.3.1-Persian-translation-verification
+          path: verification
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.TESTED_RUN }}
+          name: VocabCast-0.3.1-Installed-Windows-screens-and-tests
+          path: desktop-proof
+      - name: Verify the exact release snapshot and publish the tested package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TESTED_COMMIT"
+          tag=v0.3.1-windows
+          archive=VocabCast_0.3.1_Source.zip
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          git -c core.autocrlf=false archive --format=zip --prefix=VocabCast/ -o "$archive" HEAD:windows
+          unzip -q "$archive" -d "$stage"
+          (cd "$stage/VocabCast" && sha256sum --quiet -c SOURCE_SHA256SUMS.txt)
+          (cd installer && tr -d '\r' < SHA256SUMS.txt | sha256sum --quiet -c -)
+          jq -e '.passed == true' desktop-proof/desktop-smoke.json verification/frozen-acceptance.json >/dev/null
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$TESTED_COMMIT" \
+              --title 'VocabCast 0.3.1 · Windows x64' --prerelease \
+              --notes 'Contextual Persian translation checks, bilingual examples and safer card editing. Installer validated in a fresh Windows runner.'
+          fi
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber \
+            "$archive" installer/*Setup.exe installer/SHA256SUMS.txt installer/unit-tests.xml \
+            verification/translation-holdout-030.json verification/translation-holdout-031.json \
+            verification/frozen-acceptance.json desktop-proof/desktop-smoke.json
