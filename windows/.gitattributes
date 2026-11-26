@@ -1,0 +1,2 @@
+# Resource integrity is measured on the bundled file bytes.
+vocabcast/assets/** -text

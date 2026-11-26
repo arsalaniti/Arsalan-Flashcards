@@ -3,7 +3,9 @@ name: VocabCast Windows 0.3.0
 on:
   push:
     branches: [main]
-    paths: [VocabCast_0.3.0_Source.zip]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows-release-030.yml'
   workflow_dispatch:
 
 permissions:
@@ -17,32 +19,20 @@ jobs:
   source:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
     outputs:
       commit: ${{ steps.tree.outputs.commit }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          persist-credentials: false
       - id: tree
-        name: Place the release source in the editable Windows tree
+        name: Pin the editable Windows source for this build
         shell: bash
         run: |
           set -euo pipefail
-          archive=VocabCast_0.3.0_Source.zip
-          test -f "$archive"
-          stage=$(mktemp -d)
-          trap 'rm -rf "$stage"' EXIT
-          unzip -q "$archive" -d "$stage"
-          test -f "$stage/VocabCast/pyproject.toml"
-          test -f "$stage/VocabCast/vocabcast/assets/wiktionary-cefr.json.gz"
-          rsync --archive --exclude=.github/ "$stage/VocabCast/" windows/
-          git add -- windows
-          if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish editable VocabCast Windows 0.3.0 source'
-            git push origin HEAD:main
-          fi
+          test -f windows/pyproject.toml
+          test -f windows/vocabcast/assets/wiktionary-cefr.json.gz
+          git check-attr text -- windows/vocabcast/assets/Vazirmatn-OFL.txt | grep -F ': text: unset'
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
@@ -72,11 +62,16 @@ jobs:
           }
       - name: Run tests and compile the Windows installer
         run: ./scripts/build-windows.ps1
+      - name: Archive the source used for this installer
+        run: |
+          git archive --format=zip --prefix=VocabCast/ -o release/VocabCast_0.3.0_Source.zip HEAD:windows
+          if ($LASTEXITCODE -ne 0) { throw 'Source archive failed.' }
       - uses: actions/upload-artifact@v4
         with:
           name: VocabCast-0.3.0-Windows-x64-Installer
           path: |
             windows/release/*Setup.exe
+            windows/release/*Source.zip
             windows/release/SHA256SUMS.txt
             windows/release/build-status.json
             windows/release/unit-tests.xml
@@ -171,5 +166,5 @@ jobs:
               --title 'VocabCast 0.3.0 · Windows x64' --prerelease \
               --notes 'Windows redesign, contextual Persian vocabulary, editable decks, and per-deck Anki export. Tested in a clean Windows runner.'
           fi
-          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber installer/*Setup.exe installer/SHA256SUMS.txt \
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber installer/*Setup.exe installer/*Source.zip installer/SHA256SUMS.txt \
             installer/unit-tests.xml verification/translation-context.json verification/frozen-acceptance.json desktop-proof/desktop-smoke.json

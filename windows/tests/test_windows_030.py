@@ -121,7 +121,7 @@ def test_windows_languages_font_and_independent_answer_content(qtbot, pipeline, 
     window.language_combo.setCurrentIndex(window.language_combo.findData("en"))
     assert window.layoutDirection() == Qt.LeftToRight and language() == "en"
     assert window.heading.text() == "Settings"
-    assert window.sidebar.x() > window.heading.x()
+    qtbot.waitUntil(lambda: window.sidebar.x() > window.heading.x(), timeout=3000)
     assert window.font_size.value() == 135
     assert "font-size: 20px" in window.styleSheet()
     window.show_page(0)
@@ -132,6 +132,7 @@ def test_windows_languages_font_and_independent_answer_content(qtbot, pipeline, 
 
 
 def test_card_details_include_attributed_verse_and_keep_html_safe():
+    set_language("fa")
     data = {
         "item": "lamb", "source_title": "<script>", "level": "B1",
         "source_sentence": "Little lamb.", "examples": ["A lamb is young.", "A lamb stood by its mother."],
