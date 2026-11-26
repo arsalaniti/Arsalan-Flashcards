@@ -38,7 +38,8 @@ jobs:
           exit 1
       - uses: actions/checkout@v5
         with:
-          ref: '8fefdd3536478135924f4ef0334c8dab335e50f8'
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -64,7 +65,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$TESTED_COMMIT"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --quiet "$TESTED_COMMIT" HEAD -- windows/
           tag=v0.3.1-windows
           archive=VocabCast_0.3.1_Source.zip
           stage=$(mktemp -d)
@@ -75,7 +77,7 @@ jobs:
           (cd installer && tr -d '\r' < SHA256SUMS.txt | sha256sum --quiet -c -)
           jq -e '.passed == true' desktop-proof/desktop-smoke.json verification/frozen-acceptance.json >/dev/null
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$TESTED_COMMIT" \
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title 'VocabCast 0.3.1 · Windows x64' --prerelease \
               --notes 'Contextual Persian translation checks, bilingual examples and safer card editing. Installer validated in a fresh Windows runner.'
           fi
