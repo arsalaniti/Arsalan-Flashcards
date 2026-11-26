@@ -1,0 +1,22 @@
+[
+  {"item":"bank", "text":"They rested on the river bank while the boats passed.", "mean":["کناره", "ساحل"], "quote":["کنار رود", "کنارهٔ رود", "ساحل", "حاشیه", "لبهٔ رود"]},
+  {"item":"bank", "text":"I opened an account at the bank to deposit my savings.", "mean":["بانک"], "quote":["بانک"]},
+  {"item":"interest", "text":"She paid interest on the loan every month.", "mean":["بهره"], "quote":["بهره", "سود"]},
+  {"item":"interest", "text":"She showed interest in science when she was young.", "mean":["علاقه"], "quote":["علاقه", "علاقمند", "علاقه‌مند"]},
+  {"item":"charge", "text":"The hotel added an extra charge for room service.", "mean":["هزینه"], "quote":["هزینه", "مبلغ"]},
+  {"item":"charge", "text":"I need to charge my phone before we leave.", "mean":["شارژ"], "quote":["شارژ"]},
+  {"item":"mean", "text":"The mean of these four numbers is ten.", "mean":["میانگین"], "quote":["میانگین", "متوسط"]},
+  {"item":"carry out", "text":"They carried out the experiment despite the delay.", "mean":["انجام", "اجرا"], "quote":["انجام", "اجرا"]},
+  {"item":"carry out", "text":"We should carry out the audit before Friday.", "mean":["انجام", "اجرا"], "quote":["انجام", "اجرا"]},
+  {"item":"break even", "text":"The restaurant finally broke even after paying rent.", "mean":["سربه‌سر", "نه سود"], "quote":["سربه‌سر", "نه سود", "نه ضرر", "هزینه‌های خود را جبران"]},
+  {"item":"break even", "text":"The company needs to sell fifty units to break even.", "mean":["سربه‌سر", "نه سود"], "quote":["سربه‌سر", "نه سود", "نه ضرر", "هزینه‌های خود را جبران"]},
+  {"item":"flat", "text":"The battery was flat when I tried to start the car.", "mean":["شارژ"], "quote":["بدون شارژ", "شارژ نداشت", "شارژش تمام", "تخلیه", "خالی"]},
+  {"item":"flat", "text":"I replaced the flat battery yesterday.", "mean":["شارژ"], "quote":["بدون شارژ", "شارژ نداشت", "شارژش تمام", "تخلیه", "خالی"]},
+  {"item":"wear off", "text":"The effect of the medication wore off before noon.", "mean":["بین رفتن", "اثر افتادن"], "quote":["از بین", "از اثر", "تمام", "کاهش", "کم شد", "محو"]},
+  {"item":"rule out", "text":"The test helped rule out an infection.", "mean":["منتفی", "کنار"], "quote":["رد", "منتفی", "کنار", "حذف"]},
+  {"item":"take over", "text":"The new director will take over the company next month.", "mean":["کنترل", "مسئولیت"], "quote":["کنترل", "عهده", "عهد", "مدیریت", "ریاست"]},
+  {"item":"significant", "text":"The result was statistically significant even after the correction.", "mean":["معنادار", "معنی‌دار"], "quote":["معنی‌دار", "معنادار"]},
+  {"item":"evidence", "text":"We need more evidence before we draw a conclusion.", "mean":["شواهد", "مدرک"], "quote":["شواهد", "مدرک", "مدارک", "دلیل", "ادله"]},
+  {"item":"argument", "text":"Her argument rests on two assumptions.", "mean":["استدلال"], "quote":["استدلال"]},
+  {"item":"purchasing power", "text":"Inflation erodes the purchasing power of money.", "mean":["قدرت خرید"], "quote":["قدرت خرید"]}
+]

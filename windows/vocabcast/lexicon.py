@@ -68,11 +68,13 @@ class Lexicon:
         self.editorial_by_item = defaultdict(list)
         for key, entry in self.editorial_entries.items():
             self.editorial_by_item[entry["item"]].append((key, entry))
+        self.context_glossary = json.loads((ASSETS / "context-translation.json").read_text(encoding="utf8"))
         self.pronunciations = cmudict.dict()
         self.phrases = {name.replace("_", " ") for name in wn.all_lemma_names() if "_" in name}
         self.phrases.update(k for k, p in self.levels if " " in k)
         self.phrases.update(k for k in self.curated if " " in k)
         self.phrases.update(k for k in self.editorial_by_item if " " in k)
+        self.phrases.update(k for k in self.context_glossary if " " in k)
         self.phrase_starts = defaultdict(set)
         for phrase in self.phrases:
             parts = phrase.split()
@@ -115,9 +117,10 @@ class Lexicon:
         ambiguous = len(scored) > 1 and (scored[0][0] == 0 or scored[0][0] <= scored[1][0])
         return scored[0][2], ambiguous, [s.name() for _, _, s in scored]
 
-    def example_for(self, sense, item):
+    def examples_for(self, sense, item):
         if not sense:
-            return ""
+            return []
+        result = []
         target = item.split()
         for example in sense.examples():
             words = tokens(example)
@@ -126,8 +129,11 @@ class Lexicon:
                 words[i : i + len(target)] == target or normalized[i : i + len(target)] == target
                 for i in range(len(words) - len(target) + 1)
             ):
-                return example
-        return ""
+                result.append(example)
+        return result
+
+    def example_for(self, sense, item):
+        return next(iter(self.examples_for(sense, item)), "")
 
     @lru_cache(maxsize=2048)
     def context_words(self, sentence):
@@ -221,7 +227,7 @@ class Lexicon:
             # Avoid assigning spurious distinct cards to arbitrary dictionary ties.
             context_id = hashlib.sha256(" ".join(tokens(sentence)).encode()).hexdigest()[:16]
             sense_id = "unresolved:" + item + ":" + pos + ":" + context_id
-        if sense is None and curated is None and level is None and code is None:
+        if sense is None and curated is None and level is None and code is None and item not in self.context_glossary:
             return None
         warnings = []
         if ambiguous:
@@ -296,7 +302,8 @@ class Lexicon:
                 tagged_context = nltk.pos_tag([m.group().replace("’", "'") for m in tag_matches])
                 tags_by_start = {m.start(): tag for m, (_, tag) in zip(tag_matches, tagged_context)}
                 tagged = [(word, tags_by_start[m.start()]) for word, m in zip(words, matches)]
-                base = [self.lemma(w.lower(), pos_code(tag)) for w, tag in tagged]
+                written = [word.lower() for word, _ in tagged]
+                base = [self.lemma(w, pos_code(tag)) for w, (_, tag) in zip(written, tagged)]
                 found = []
                 for i, (word, tag) in enumerate(tagged):
                     code = pos_code(tag)
@@ -308,10 +315,12 @@ class Lexicon:
                     found.append(
                         (item, word, code, None if code else GRAMMAR_NAMES.get(tag, "function word"))
                     )
-                    for size in sorted(self.phrase_starts.get(item, set())):
+                    sizes = self.phrase_starts.get(item, set()) | self.phrase_starts.get(written[i], set())
+                    for size in sorted(sizes):
                         if i + size > len(base):
                             continue
-                        phrase = " ".join(base[i : i + size])
+                        original_phrase = " ".join(written[i : i + size])
+                        phrase = original_phrase if original_phrase in self.phrases else " ".join(base[i : i + size])
                         surface = sentence[matches[i].start() : matches[i + size - 1].end()]
                         # Do not match across arbitrary punctuation.
                         if phrase in self.phrases and not re.search(r"[,.!?;:]", surface):

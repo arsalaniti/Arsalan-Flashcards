@@ -294,7 +294,8 @@ class Store:
         with self.connect() as db:
             return [
                 dict(r)
-                for r in db.execute("""SELECT d.*, c.name category, COUNT(dc.vocab_id) count
+                for r in db.execute("""SELECT d.*, c.name category, COUNT(dc.vocab_id) count,
+              COALESCE(SUM(json_extract(dc.content, '$.answer_status')='pending'),0) pending
               FROM decks d LEFT JOIN categories c ON d.category_id=c.id
               LEFT JOIN deck_cards dc ON d.id=dc.deck_id GROUP BY d.id ORDER BY d.created DESC""")
             ]
@@ -343,6 +344,7 @@ class Store:
             params.append(category_id)
         if due_only:
             clauses.append("v.known=0 AND v.due<=?")
+            clauses.append("COALESCE(json_extract(dc.content, '$.answer_status'), '') != 'pending'")
             params.append((now or utcnow()).astimezone(timezone.utc).isoformat())
         where = "WHERE " + " AND ".join(clauses) if clauses else ""
         with self.connect() as db:
@@ -380,7 +382,7 @@ class Store:
     def edit_card(self, deck_id, vid, content):
         from .domain import CardContent
 
-        card = CardContent(**content)
+        content = dict(content)
         with self.connect() as db:
             old = db.execute(
                 "SELECT content FROM deck_cards WHERE deck_id=? AND vocab_id=?", (deck_id, vid)
@@ -388,6 +390,24 @@ class Store:
             if not old:
                 raise UserError("کارت پیدا نشد.")
             original = json.loads(old[0])
+            if content.get("answer_status") and content["persian"] != original["persian"]:
+                content["answer_status"] = "manual" if content["persian"].strip() else "pending"
+                if content["answer_status"] == "manual":
+                    content["warnings"] = [
+                        value for value in content.get("warnings", ()) if value not in (
+                            "معنی فارسی در این بافت نیازمند تکمیل است.",
+                            "معنی پیشنهادیِ ماشینی است؛ با جملهٔ منبع تطبیق بده.",
+                        )
+                    ]
+            if content["source_translation"] != original["source_translation"]:
+                content["sentence_translation_status"] = "manual" if content["source_translation"] else "pending"
+            if content["simple_example"] != original["simple_example"] and content.get("examples"):
+                example = content["simple_example"]
+                content["examples"] = list(dict.fromkeys(x for x in [
+                    example, *(old for old in content["examples"] if old != original["simple_example"])
+                ] if x))
+            card = CardContent(**content)
+
             for field in ("item", "source_title", "source_sentence", "start", "passage"):
                 if original[field] != content[field]:
                     raise ValueError("Cannot change source provenance")
@@ -426,7 +446,11 @@ class Store:
                     raise UserError("شناسهٔ این مرور قبلاً برای کارت یا امتیاز دیگری استفاده شده است.")
                 return Card.from_json(previous_result[0])
             row = db.execute("SELECT * FROM vocabulary WHERE id=?", (vid,)).fetchone()
-            if not row or row["known"]:
+            reviewable = db.execute(
+                "SELECT 1 FROM deck_cards WHERE vocab_id=? "
+                "AND COALESCE(json_extract(content,'$.answer_status'),'')!='pending' LIMIT 1", (vid,)
+            ).fetchone()
+            if not row or row["known"] or not reviewable:
                 raise UserError("این کارت در صف مرور نیست.")
             if row["version"] != expected_version:
                 raise UserError("این کارت قبلاً تغییر کرده؛ صف مرور را تازه کن.")
@@ -459,7 +483,10 @@ class Store:
             return dict(
                 db.execute(
                     """SELECT COUNT(*) total,COALESCE(SUM(known),0) known,
-              COALESCE(SUM(known=0 AND due<=?),0) due FROM vocabulary""",
+              COALESCE(SUM(known=0 AND due<=? AND EXISTS (
+                SELECT 1 FROM deck_cards dc WHERE dc.vocab_id=vocabulary.id
+                AND COALESCE(json_extract(dc.content, '$.answer_status'),'')!='pending')),0) due
+                FROM vocabulary""",
                     (utcnow().isoformat(),),
                 ).fetchone()
             )
@@ -478,7 +505,9 @@ class Store:
             ).fetchone()
             new = db.execute(
                 "SELECT COUNT(*) FROM vocabulary v WHERE known=0 AND NOT EXISTS "
-                "(SELECT 1 FROM reviews r WHERE r.vocab_id=v.id)"
+                "(SELECT 1 FROM reviews r WHERE r.vocab_id=v.id) AND EXISTS "
+                "(SELECT 1 FROM deck_cards dc WHERE dc.vocab_id=v.id AND "
+                "COALESCE(json_extract(dc.content,'$.answer_status'),'')!='pending')"
             ).fetchone()[0]
         return {"reviews_today": row[0], "words_today": row[1], "new": new}
 

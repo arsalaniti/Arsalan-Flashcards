@@ -1,0 +1,515 @@
+{
+  "carry out": {
+    "require": [
+      "plan",
+      "experiment",
+      "research",
+      "task",
+      "investigation",
+      "test",
+      "study",
+      "instruction",
+      "operation",
+      "survey",
+      "work",
+      "audit"
+    ],
+    "anchors": [
+      "اجرا",
+      "انجام"
+    ],
+    "replacements": {
+      "carried out": "performed",
+      "carrying out": "performing",
+      "carries out": "performs",
+      "carry out": "perform"
+    },
+    "synonyms": [
+      "perform",
+      "execute",
+      "conduct"
+    ],
+    "examples": [
+      "They will carry out an inspection next week.",
+      "The team carried out the experiment twice."
+    ]
+  },
+  "break even": {
+    "require": [
+      "rent",
+      "cost",
+      "business",
+      "profit",
+      "year",
+      "expense",
+      "company",
+      "revenue",
+      "sale",
+      "pay",
+      "spend"
+    ],
+    "answer": "سربه‌سر شدن؛ نه سود کردن و نه زیان دیدن",
+    "definition": "to make neither a profit nor a loss",
+    "synonyms": [
+      "cover one's costs",
+      "make neither a profit nor a loss"
+    ],
+    "examples": [
+      "The shop will break even if it sells fifty tickets.",
+      "After six months, the business finally broke even."
+    ],
+    "anchors": [
+      "سربهسر",
+      "نهسود",
+      "نهضرر",
+      "سودوزیان",
+      "هزینههایشراجبران",
+      "هزینههایخودراجبران"
+    ],
+    "replacements": {
+      "broke even": "made neither a profit nor a loss",
+      "breaks even": "makes neither a profit nor a loss",
+      "breaking even": "making neither a profit nor a loss",
+      "break even": "make neither a profit nor a loss"
+    },
+    "excludes": [
+      "\\bbrok(?:e|en) even (?:as|though|if)\\b"
+    ],
+    "sense_id": "break_even.v.01"
+  },
+  "flat": {
+    "require": [
+      "battery",
+      "batteries"
+    ],
+    "answer": "خالی از شارژ؛ بدون شارژ",
+    "definition": "having no electric charge left, of a battery",
+    "synonyms": [
+      "discharged",
+      "dead"
+    ],
+    "antonyms": [
+      "charged",
+      "fully charged"
+    ],
+    "examples": [
+      "The battery was flat after I left the lights on.",
+      "We replaced the flat battery with a charged one."
+    ],
+    "anchors": [
+      "شارژندار",
+      "شارژشتمام",
+      "شارژنداش",
+      "بدونشارژ",
+      "خالی",
+      "تخلیه",
+      "شارژآنتمام",
+      "شارژشخالی",
+      "هیچشارژ",
+      "فاقدشارژ"
+    ],
+    "replacements": {
+      "battery is flat": "battery has no charge left",
+      "battery was flat": "battery had no charge left",
+      "flat battery": "battery with no electrical charge remaining"
+    },
+    "patterns": [
+      "\\bflat (?:car |phone )?batter(?:y|ies)\\b",
+      "\\bbatter(?:y|ies)\\s+(?:is|was|are|were|went|goes|has gone|had gone)\\s+(?:completely |totally )?flat\\b"
+    ]
+  },
+  "bank": {
+    "editorial_id": "bank.river",
+    "anchors": [
+      "کناررود",
+      "کنارهیرود",
+      "ساحلرود",
+      "حاشیهرود",
+      "کرانهرود",
+      "کنارهرود",
+      "کرانهیرود",
+      "لبهرود",
+      "ساحل",
+      "کناریرود"
+    ],
+    "replacements": {
+      "river bank": "edge of the river",
+      "river banks": "edges of the river",
+      "bank of the river": "edge of the river",
+      "bank of the stream": "edge of the stream"
+    }
+  },
+  "interest": {
+    "editorial_id": "interest.finance",
+    "anchors": [
+      "بهره",
+      "سود",
+      "هزینهاستقراض",
+      "هزینهقرض",
+      "هزینهگرفتن",
+      "هزینهگرف"
+    ],
+    "replacements": {
+      "interest rate": "rate of interest",
+      "pay interest": "pay the borrowing fee",
+      "charged interest": "charged loan interest",
+      "paid interest": "paid the borrowing fee"
+    }
+  },
+  "wear off": {
+    "require": [
+      "effect",
+      "drug",
+      "pain",
+      "medicine",
+      "medication",
+      "anesthetic",
+      "anaesthetic",
+      "novelty"
+    ],
+    "answer": "به‌تدریج از بین رفتن یا از اثر افتادن",
+    "definition": "to gradually disappear or stop having an effect",
+    "synonyms": [
+      "fade",
+      "wane"
+    ],
+    "antonyms": [
+      "intensify",
+      "persist"
+    ],
+    "examples": [
+      "The effect of the medicine began to wear off.",
+      "The excitement wore off after a few days."
+    ],
+    "anchors": [
+      "ازبین",
+      "ازاثر",
+      "کمشد",
+      "کاهش",
+      "محو",
+      "تمام",
+      "برطرف"
+    ],
+    "replacements": {
+      "wore off": "gradually stopped having an effect",
+      "wears off": "gradually stops having an effect",
+      "wearing off": "gradually losing its effect",
+      "wear off": "gradually stop having an effect"
+    }
+  },
+  "take over": {
+    "require": [
+      "manager",
+      "company",
+      "control",
+      "director",
+      "lead",
+      "team",
+      "management",
+      "responsibility",
+      "business"
+    ],
+    "answer": "کنترل یا مسئولیت را به‌دست گرفتن",
+    "definition": "to assume control or responsibility from someone else",
+    "synonyms": [
+      "assume control",
+      "take charge"
+    ],
+    "antonyms": [
+      "hand over",
+      "relinquish control"
+    ],
+    "examples": [
+      "A new director will take over next month.",
+      "The smaller team took over management of the project."
+    ],
+    "anchors": [
+      "بهعهده",
+      "برعهده",
+      "برعهد",
+      "بهعهدهگرف",
+      "کنترل",
+      "مدیریت",
+      "ریاست"
+    ],
+    "replacements": {
+      "took over": "assumed control of",
+      "takes over": "takes control",
+      "take over": "take control"
+    }
+  },
+  "rule out": {
+    "require": [
+      "test",
+      "cause",
+      "possibility",
+      "option",
+      "infection",
+      "diagnosis",
+      "doctor",
+      "exclude"
+    ],
+    "answer": "منتفی دانستن؛ کنار گذاشتن یک احتمال",
+    "definition": "to exclude something as a possibility",
+    "synonyms": [
+      "exclude",
+      "eliminate"
+    ],
+    "antonyms": [
+      "consider",
+      "allow for"
+    ],
+    "examples": [
+      "The doctor ordered a test to rule out an infection.",
+      "We cannot rule out another explanation."
+    ],
+    "anchors": [
+      "رد",
+      "منتفی",
+      "کنار",
+      "بعید",
+      "حذف"
+    ],
+    "replacements": {
+      "ruled out": "excluded the possibility of",
+      "rules out": "excludes",
+      "rule out": "exclude",
+      "ruling out": "excluding"
+    },
+    "sense_id": "rule_out.v.03"
+  },
+  "mean": {
+    "editorial_id": "mean.average",
+    "anchors": [
+      "میانگین",
+      "متوسط"
+    ],
+    "replacements": {
+      "mean of": "arithmetic average of",
+      "mean value": "arithmetic average"
+    },
+    "synonyms": [
+      "average",
+      "arithmetic mean"
+    ]
+  },
+  "significant": {
+    "editorial_id": "significant.statistics",
+    "anchors": [
+      "آماریمعنادار",
+      "آماریمعنیدار",
+      "معناداریآماری",
+      "معنیداریآماری",
+      "معنادار",
+      "معنیدار"
+    ],
+    "replacements": {
+      "was statistically significant": "had statistical significance",
+      "is statistically significant": "has statistical significance",
+      "statistically significant": "significant in statistical terms"
+    }
+  },
+  "argument": {
+    "require": [
+      "assumption",
+      "premise",
+      "reasoning",
+      "evidence",
+      "logic",
+      "support",
+      "proposition"
+    ],
+    "patterns": [
+      "\\bargument\\s+(?:rests?|depends?|relies|relied|is based|was based)\\s+on\\b",
+      "\\b(?:logical|convincing|strong|valid) argument\\b"
+    ],
+    "pos": "noun",
+    "answer": "استدلال؛ مجموعه‌ای از دلیل‌ها برای پشتیبانی از یک نتیجه",
+    "definition": "reasoning that supports a claim or conclusion",
+    "synonyms": [
+      "reasoning",
+      "line of reasoning"
+    ],
+    "examples": [
+      "Her argument relies on two premises.",
+      "The author supports his argument with evidence."
+    ],
+    "anchors": [
+      "استدلال",
+      "دلیل"
+    ],
+    "replacements": {
+      "argument rests on": "reasoning is based on",
+      "argument relies on": "reasoning depends on"
+    },
+    "sense_id": "argumentation.n.02"
+  },
+  "purchasing power": {
+    "require": [
+      "money",
+      "inflation",
+      "price",
+      "wage",
+      "currency",
+      "income",
+      "buy"
+    ],
+    "pos": "noun",
+    "answer": "قدرت خرید؛ میزان کالا یا خدماتی که با مقدار مشخصی پول می‌توان خرید",
+    "definition": "how much a given amount of money can buy",
+    "synonyms": [
+      "buying power",
+      "spending power"
+    ],
+    "examples": [
+      "Higher prices reduce household purchasing power.",
+      "Real wages measure purchasing power after accounting for inflation."
+    ],
+    "anchors": [
+      "قدرتخرید",
+      "توانخرید"
+    ],
+    "replacements": {
+      "purchasing power": "buying power"
+    }
+  },
+  "bank account": {
+    "require": [
+      "bank",
+      "savings",
+      "money",
+      "deposit",
+      "open",
+      "balance"
+    ],
+    "pos": "noun",
+    "answer": "حساب بانکی",
+    "definition": "an account held at a bank for keeping and managing money",
+    "synonyms": [
+      "banking account",
+      "account at a bank"
+    ],
+    "examples": [
+      "She opened a bank account for her salary.",
+      "Check your bank account after making a transfer."
+    ],
+    "sense_id": "bank_account.n.01"
+  },
+  "deposit": {
+    "require": [
+      "bank",
+      "account",
+      "cash",
+      "money",
+      "check",
+      "cheque"
+    ],
+    "pos": "verb",
+    "patterns": [
+      "\\b(?:to|can|will|must|please) deposit\\b",
+      "\\bdeposited\\b",
+      "\\bdeposit(?:ing|s)? (?:money|cash|a check|a cheque|your savings)\\b"
+    ],
+    "answer": "به حساب واریز کردن",
+    "definition": "to put money into a bank account",
+    "synonyms": [
+      "pay in",
+      "put into an account"
+    ],
+    "antonyms": [
+      "withdraw",
+      "take out"
+    ],
+    "examples": [
+      "I deposited my pay into my savings account.",
+      "You can deposit cash at this bank."
+    ],
+    "sense_id": "deposit.v.02"
+  },
+  "experiment": {
+    "require": [
+      "conduct",
+      "perform",
+      "design",
+      "science",
+      "test",
+      "result",
+      "research",
+      "carry",
+      "experiment"
+    ],
+    "patterns": [
+      "\\b(?:the|an|this|our|their|another) experiment\\b",
+      "\\bexperiments? (?:showed|revealed|confirmed)\\b"
+    ],
+    "pos": "noun",
+    "answer": "آزمایش؛ آزمون کنترل‌شده برای بررسی یک ایده",
+    "definition": "a planned test to find out what happens or whether an idea is true",
+    "synonyms": [
+      "test",
+      "trial"
+    ],
+    "examples": [
+      "The experiment tested how heat affects the material.",
+      "The students repeated the experiment to confirm their results."
+    ],
+    "sense_id": "experiment.n.01"
+  },
+  "guide": {
+    "require": [
+      "research",
+      "work",
+      "decision",
+      "choice",
+      "study",
+      "design",
+      "policy"
+    ],
+    "patterns": [
+      "\\b(?:will|may|can|could|should|to) guide\\b",
+      "\\b(?:guide|guided|guides|guiding) (?:the|our|my|their) (?:research|work|study|choice|decision)\\b"
+    ],
+    "pos": "verb",
+    "answer": "هدایت کردن؛ جهت دادن به یک تصمیم یا کار",
+    "definition": "to help direct a decision, activity, or process",
+    "synonyms": [
+      "direct",
+      "steer"
+    ],
+    "examples": [
+      "Early results will guide our next decision.",
+      "These questions guide the research."
+    ],
+    "sense_id": "guide.v.03"
+  },
+  "ignore": {
+    "require": [
+      "evidence",
+      "advice",
+      "warning",
+      "risk",
+      "fact",
+      "problem",
+      "request",
+      "signal"
+    ],
+    "patterns": [
+      "\\b(?:ignore|ignores|ignored|ignoring)\\b"
+    ],
+    "pos": "verb",
+    "answer": "نادیده گرفتن؛ توجه نکردن به چیزی",
+    "definition": "to pay no attention to something or choose not to consider it",
+    "synonyms": [
+      "disregard",
+      "overlook"
+    ],
+    "antonyms": [
+      "heed",
+      "acknowledge"
+    ],
+    "examples": [
+      "Do not ignore the warning at the entrance.",
+      "The report ignored evidence from earlier studies."
+    ]
+  }
+}

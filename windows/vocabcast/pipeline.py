@@ -7,6 +7,7 @@ from .acquisition import Resolver
 from .config import Paths
 from .domain import Cancelled, UserError, generation_signature, merge_candidates, qualifies, utcnow
 from .enrichment import Enricher, LocalTranslator
+from .translation import ContextTranslation
 from .lexicon import Lexicon
 from .media import Transcriber, iter_audio, probe
 from .models import ModelManager, check_cancel, hardware, sha256
@@ -57,6 +58,8 @@ class Pipeline:
                 return {"kind": "draft_review", "job_id": jid}
             self.store.update_job(jid, stage="preview", state="awaiting_confirmation", confirmed=None)
             return {"kind": "preview", "job_id": jid}
+        if job["stage"] == "generate" and job["spec"].get("batch_cards") and job["confirmed"]:
+            return self.generate(jid, progress=progress, cancel=cancel)
         if job["stage"] in ("preview", "generate"):
             self.store.update_job(
                 jid, stage="preview", state="awaiting_confirmation", error=None, confirmed=None
@@ -183,6 +186,7 @@ class Pipeline:
         self.store.update_spec(
             jid,
             {
+                **self.store.job(jid)["spec"],
                 "kind": "url",
                 "url": episode["url"],
                 "transcript_url": episode.get("transcript_url", ""),
@@ -216,22 +220,44 @@ class Pipeline:
             (old.item, old.sentence): old for old in previous.values() if not old.extra.get("origin_keys")
         }
         candidates = self.lexicon.extract(segments, "A1", True, progress, cancel)
+        batch = self.store.job(jid)["spec"].get("batch_cards", False)
+        enricher = Enricher(self.lexicon) if batch else None
         visible = []
         for c in candidates:
+            check_cancel(cancel)
             origin = c.key
             old = previous.get(origin) or legacy.get((c.item, c.sentence))
             c.extra["origin_keys"] = [origin]
+            if batch:
+                c.selected = True
+                rule = enricher.context.rule_for(c)
+                if rule.get("definition"):
+                    c.definition = rule["definition"]
+                    c.sense_id = rule.get("sense_id") or f"context-glossary:{c.item}"
+                    c.pos = rule.get("pos") or ("adjective" if c.item == "flat" else "verb")
+                    c.ambiguous = False
+                    c.extra["curated"] = False
+                    c.level, c.classification = self.lexicon.classify(c.item, c.pos)
+                    c.warnings = [warning for warning in c.warnings if not warning.startswith((
+                        "معنیِ دقیق", "تعریف لغت‌نامه‌ای", "مثال مستقل",
+                    ))]
             if old:
-                c.selected, c.definition = old.selected, old.definition
-                c.sense_id, c.pos, c.ambiguous = old.sense_id, old.pos, old.ambiguous
-                for key in ("manual", "curated", "dictionary_example", "level_override", "editorial_id"):
-                    if key in old.extra:
-                        c.extra[key] = old.extra[key]
-                c.level, c.classification = self.lexicon.classify(c.item, c.pos)
-                if "level_override" in c.extra:
-                    c.level = c.extra["level_override"]
-                    c.classification = "برآورد دستی کاربر؛ سطح تأییدشدهٔ لغت‌نامه نیست"
+                if not batch or old.extra.get("batch_preview"):
+                    c.selected = old.selected
+                if not batch or any(k in old.extra for k in ("manual", "level_override")):
+                    c.definition = old.definition
+                    c.sense_id, c.pos, c.ambiguous = old.sense_id, old.pos, old.ambiguous
+                    for key in ("manual", "curated", "dictionary_example", "level_override", "editorial_id"):
+                        if key in old.extra:
+                            c.extra[key] = old.extra[key]
+                    c.level, c.classification = self.lexicon.classify(c.item, c.pos)
+                    if "level_override" in c.extra:
+                        c.level = c.extra["level_override"]
+                        c.classification = "برآورد دستی کاربر؛ سطح تأییدشدهٔ لغت‌نامه نیست"
             if qualifies(c.level, minimum, include_unknown):
+                if batch:
+                    c.extra["batch_preview"] = True
+                    c.extra["preview_persian"] = enricher.preview_meaning(c)
                 visible.append(c)
         return merge_candidates(visible)
 
@@ -241,6 +267,8 @@ class Pipeline:
             raise UserError("ابتدا پردازش و پیش‌نمایش این منبع باید کامل شود.")
         if not title.strip():
             raise UserError("نام مجموعه را وارد کن.")
+        if job["spec"].get("batch_cards"):
+            candidates = [c for c in candidates if qualifies(c.level, job["minimum"], job["include_unknown"])]
         if not any(c.selected for c in candidates):
             raise UserError("حداقل یک واژه انتخاب کن.")
         self.store.save_candidates(jid, candidates)
@@ -256,13 +284,8 @@ class Pipeline:
             raise UserError("ساخت کارت فقط پس از تأیید پیش‌نمایش انجام می‌شود.")
         self.store.update_job(jid, state="running", error=None)
         try:
-            translator = None
-            if self.models.ready("translate-en-fa"):
-                progress("بارگذاری مدل ترجمهٔ محلی…", -1)
-                translator = LocalTranslator(
-                    self.models.path("translate-en-fa"), hardware(self.paths.root)["threads"]
-                )
-            enricher = Enricher(self.lexicon, translator)
+            batch = job["spec"].get("batch_cards", False)
+            enricher = self.create_enricher(batch, progress, cancel)
             candidates = self.store.candidates(jid)
             drafts = self.store.drafts(jid)
             selected = [c for c in candidates if c.selected]
@@ -277,16 +300,20 @@ class Pipeline:
                 if previous and previous.generation_signature == signature:
                     previous.validate(candidate)
                     continue
-                content = enricher.generate(candidate, job["title"], cancel=cancel)
+                build = enricher.generate_batch if batch else enricher.generate
+                content = build(candidate, job["title"], cancel=cancel)
                 content.generation_signature = signature
                 self.store.save_draft(jid, candidate.key, content)
                 drafts[candidate.key] = content
             check_cancel(cancel)
-            if review_before_save:
+            if review_before_save and not batch:
                 self.store.update_job(jid, state="awaiting_card_review", error=None)
                 return {"kind": "draft_review", "job_id": jid}
             did = self.store.commit_deck(jid, candidates, drafts)
-            return {"kind": "completed", "deck_id": did}
+            return {
+                "kind": "completed", "deck_id": did, "count": len(selected),
+                "pending_answers": sum(drafts[c.key].answer_status == "pending" for c in selected),
+            }
         except Cancelled as exc:
             self.store.update_job(jid, state="cancelled", error=str(exc))
             raise
@@ -297,6 +324,28 @@ class Pipeline:
                 error=str(exc) if isinstance(exc, UserError) else "ساخت کارت متوقف شد؛ دوباره تلاش کن.",
             )
             raise
+
+    def create_enricher(self, batch, progress, cancel):
+        models = ("translate-hplt", "translate-en-fa") if batch else ("translate-en-fa",)
+        engines = []
+        for key in models:
+            check_cancel(cancel)
+            if self.models.ready(key):
+                progress("بارگذاری مدل ترجمهٔ محلی…", -1)
+                try:
+                    engine = LocalTranslator(
+                        self.models.path(key), hardware(self.paths.root)["threads"],
+                        hplt=key == "translate-hplt",
+                    )
+                except (UserError, OSError, RuntimeError, ValueError):
+                    if not batch:
+                        raise
+                    progress("مدل ترجمه آماده نشد. ساخت بسته با واژه‌نامه ادامه دارد.", -1)
+                else:
+                    engines.append(engine)
+        enricher = Enricher(self.lexicon, engines[0] if engines else None)
+        enricher.context = ContextTranslation(self.lexicon, engines)
+        return enricher
 
     def edit_draft(self, jid, key, content):
         import hashlib

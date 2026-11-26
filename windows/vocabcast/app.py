@@ -10,12 +10,27 @@ from pathlib import Path
 from .config import ASSETS, Paths
 
 
+def configure_application(app):
+    from PySide6.QtGui import QFont, QFontDatabase, QIcon
+
+    app.setApplicationName("VocabCast")
+    app.setOrganizationName("VocabCast")
+    if (ASSETS / "Vazirmatn-Regular.ttf").exists():
+        QFontDatabase.addApplicationFont(str(ASSETS / "Vazirmatn-Regular.ttf"))
+        app.setFont(QFont("Vazirmatn", 10))
+    if (ASSETS / "icon.png").exists():
+        app.setWindowIcon(QIcon(str(ASSETS / "icon.png")))
+    app.setStyle("Fusion")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="VocabCast desktop")
     parser.add_argument(
         "--self-test", action="store_true", help="Run packaged acceptance checks; creates only temporary data"
     )
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--desktop-smoke", type=Path, metavar="OUTPUT_DIR",
+                        help="Test the bundled desktop with temporary data and capture screens")
     parser.add_argument("--models-dir", type=Path)
     parser.add_argument("--provision-models", action="store_true", help="For automated build validation only")
     parser.add_argument("--accept-model-downloads", action="store_true")
@@ -24,9 +39,13 @@ def main(argv=None):
         from .models import ModelManager
 
         manager = ModelManager(args.models_dir or Paths.default().models)
-        for key in ("whisper-tiny", "translate-en-fa"):
+        for key in ("whisper-tiny", "translate-en-fa", "translate-hplt"):
             manager.install(key, consent=args.accept_model_downloads)
         return 0
+    if args.desktop_smoke:
+        from .desktop_smoke import run
+
+        return run(args.desktop_smoke)
     if args.self_test:
         from .selftest import run
 
@@ -39,23 +58,13 @@ def main(argv=None):
     logging.basicConfig(
         level=logging.WARNING, handlers=[handler], format="%(asctime)s %(levelname)s %(message)s"
     )
-    from PySide6.QtCore import QLockFile, Qt, QTimer
-    from PySide6.QtGui import QFont, QFontDatabase, QIcon
+    from PySide6.QtCore import QLockFile, QTimer
     from PySide6.QtWidgets import QApplication, QMessageBox
     from .pipeline import Pipeline
     from .ui import MainWindow
 
     app = QApplication(sys.argv[:1])
-    app.setApplicationName("VocabCast")
-    app.setOrganizationName("VocabCast")
-    app.setLayoutDirection(Qt.RightToLeft)
-    if (ASSETS / "Vazirmatn-Regular.ttf").exists():
-        QFontDatabase.addApplicationFont(str(ASSETS / "Vazirmatn-Regular.ttf"))
-        app.setFont(QFont("Vazirmatn", 10))
-    if (ASSETS / "icon.png").exists():
-        app.setWindowIcon(QIcon(str(ASSETS / "icon.png")))
-    app.setStyle("Fusion")
-    app.setStyleSheet((ASSETS / "theme.qss").read_text(encoding="utf8"))
+    configure_application(app)
     lock = QLockFile(str(paths.root / "instance.lock"))
     lock.setStaleLockTime(0)
     if not lock.tryLock(100):

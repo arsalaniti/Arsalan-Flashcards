@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from .localization import tr
 from .dialogs import CardEditor
 from .domain import UserError
 from .exporting import card_html
@@ -24,14 +25,14 @@ class DraftReviewDialog(QDialog):
     def __init__(self, pipeline, jid, parent=None):
         super().__init__(parent)
         self.pipeline, self.jid = pipeline, jid
-        self.setWindowTitle("بازبینی معنی‌ها و ترجمه‌ها پیش از ذخیره")
+        self.setWindowTitle(tr("بازبینی معنی‌ها و ترجمه‌ها پیش از ذخیره"))
         self.resize(1000, 760)
         self.setMinimumSize(760, 560)
         self.setLayoutDirection(Qt.RightToLeft)
         layout = QVBoxLayout(self)
         notice = QLabel(
-            "کارت‌ها هنوز وارد مجموعه و صف مرور نشده‌اند. ترجمهٔ ماشینی ممکن است معنی جمله را اشتباه منتقل کند. "
-            "واژه‌ها را انتخاب کن، جملهٔ انگلیسی و ترجمه را بخوان و موارد نادرست را اصلاح کن."
+            tr("کارت‌ها هنوز وارد مجموعه و صف مرور نشده‌اند. ترجمهٔ ماشینی ممکن است معنی جمله را اشتباه منتقل کند. "
+            "واژه‌ها را انتخاب کن، جملهٔ انگلیسی و ترجمه را بخوان و موارد نادرست را اصلاح کن.")
         )
         notice.setWordWrap(True)
         notice.setObjectName("notice")
@@ -39,7 +40,7 @@ class DraftReviewDialog(QDialog):
         body = QHBoxLayout()
         left = QVBoxLayout()
         self.search = QLineEdit()
-        self.search.setPlaceholderText("جست‌وجوی واژه…")
+        self.search.setPlaceholderText(tr("جست‌وجوی واژه…"))
         left.addWidget(self.search)
         self.model = QStringListModel(self)
         self.proxy = QSortFilterProxyModel(self)
@@ -59,15 +60,15 @@ class DraftReviewDialog(QDialog):
         self.browser.setOpenExternalLinks(False)
         body.addWidget(self.browser, 3)
         layout.addLayout(body, 1)
-        self.acknowledge = QCheckBox("معنی‌ها و ترجمه‌ها را بازبینی کردم؛ کارت‌ها ذخیره شوند.")
+        self.acknowledge = QCheckBox(tr("معنی‌ها و ترجمه‌ها را بازبینی کردم؛ کارت‌ها ذخیره شوند."))
         self.acknowledge.setObjectName("draft_review_acknowledgement")
         layout.addWidget(self.acknowledge)
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         self.save_button = buttons.button(QDialogButtonBox.Save)
-        self.save_button.setText("ذخیرهٔ مجموعهٔ بازبینی‌شده")
+        self.save_button.setText(tr("ذخیرهٔ مجموعهٔ بازبینی‌شده"))
         self.save_button.setObjectName("save_reviewed_deck")
         self.save_button.setEnabled(False)
-        buttons.button(QDialogButtonBox.Cancel).setText("بعداً ادامه می‌دهم")
+        buttons.button(QDialogButtonBox.Cancel).setText(tr("بعداً ادامه می‌دهم"))
         self.acknowledge.toggled.connect(self.save_button.setEnabled)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -103,7 +104,7 @@ class DraftReviewDialog(QDialog):
         try:
             key = self.pipeline.edit_draft(self.jid, candidate.key, dialog.values())
         except UserError as exc:
-            QMessageBox.warning(self, "اطلاعات کارت کامل نیست", str(exc))
+            QMessageBox.warning(self, tr("اطلاعات کارت کامل نیست"), str(exc))
             return
         self.acknowledge.setChecked(False)
         self.reload(key)

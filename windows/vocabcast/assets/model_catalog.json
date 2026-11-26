@@ -70,6 +70,26 @@
           "sha256": "d8f7c76ed2a5e0822be39f0a4f95a55eb19c78f4593ce609e2edbc2aea4d380a"
         }
       ]
+    },
+    "translate-hplt": {
+      "label": "HPLT / OPUS English–Persian",
+      "repo": "HPLT/translate-en-fa-v2.0-hplt_opus",
+      "revision": "c62fffa55865b86d8319bd0d57ff16ae1dfbe91d",
+      "license": "CC-BY-4.0",
+      "files": [
+        {
+          "name": "model.npz.best-chrf.npz",
+          "url": "https://huggingface.co/HPLT/translate-en-fa-v2.0-hplt_opus/resolve/c62fffa55865b86d8319bd0d57ff16ae1dfbe91d/model.npz.best-chrf.npz?download=true",
+          "sha256": "85c56139ab656c6e81fcc000b206899168195f3a28a677507fdda81018a6a90c",
+          "size": 307935566
+        },
+        {
+          "name": "model.en-fa.spm",
+          "url": "https://huggingface.co/HPLT/translate-en-fa-v2.0-hplt_opus/resolve/c62fffa55865b86d8319bd0d57ff16ae1dfbe91d/model.en-fa.spm?download=true",
+          "sha256": "6d78f35a5f9b264622ccce3b8fa7404b990120eab239df04d9efd300395af392",
+          "size": 1448663
+        }
+      ]
     }
   }
 }

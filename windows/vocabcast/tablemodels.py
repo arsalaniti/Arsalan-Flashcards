@@ -2,10 +2,11 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, QSortFilterProx
 from PySide6.QtGui import QColor
 
 from .domain import LEVELS
+from .localization import tr
 
 
 class CandidateModel(QAbstractTableModel):
-    HEADERS = ["انتخاب", "واژه / عبارت", "CEFR ≈", "تعریف پیشنهادی در بافت", "تکرار", "بازبینی"]
+    HEADERS = ["انتخاب", "واژه / عبارت", "CEFR ≈", "معنی در بافت", "تکرار", "جملهٔ منبع"]
 
     def __init__(self, rows=None, parent=None):
         super().__init__(parent)
@@ -27,11 +28,14 @@ class CandidateModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.DisplayRole:
             return [
                 "",
-                candidate.item,
+                "\u200e" + candidate.item + "\u200e",
                 candidate.level or "Unknown",
-                candidate.definition or "نیازمند تعریف دستی",
+                candidate.extra.get("preview_persian") or (
+                    tr("نیاز به بررسی یا ترجمه") if candidate.extra.get("batch_preview")
+                    else candidate.definition or tr("نیازمند تعریف دستی")
+                ),
                 candidate.frequency,
-                "نیاز به بازبینی" if candidate.ambiguous or candidate.warnings else "لغت‌نامه",
+                "\u200e" + candidate.sentence + "\u200e",
             ][column]
         if role == Qt.ItemDataRole.UserRole:
             return (
@@ -42,9 +46,13 @@ class CandidateModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.ToolTipRole:
             return candidate.sentence + "\n" + candidate.classification + "\n" + "\n".join(candidate.warnings)
         if role == Qt.ItemDataRole.ForegroundRole and column == 2:
-            return QColor("#6861c3" if candidate.level else "#a16c26")
+            return QColor("#D1AEFF" if candidate.level else "#E7BD8D")
         if role == Qt.ItemDataRole.TextAlignmentRole:
-            return Qt.AlignmentFlag.AlignCenter if column in (0, 2, 4) else Qt.AlignmentFlag.AlignVCenter
+            if column in (0, 2, 4):
+                return Qt.AlignmentFlag.AlignCenter
+            if column in (1, 5):
+                return Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft
+            return Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight
         return None
 
     def flags(self, index):
@@ -64,7 +72,7 @@ class CandidateModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
         if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
-            return self.HEADERS[section]
+            return tr(self.HEADERS[section])
         return None
 
     def reset_rows(self, rows):
@@ -102,10 +110,13 @@ class LibraryModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.DisplayRole:
             return [
                 card["item"],
-                card["persian"],
+                card["persian"] or tr("نیاز به تکمیل معنی"),
                 card.get("level") or "Unknown",
                 row["title"],
-                "بلدم" if row["known"] else "در حال یادگیری",
+                tr("بلدم" if row["known"] else (
+                    "نیاز به تکمیل معنی" if card.get("answer_status") == "pending" else
+                    "در حال یادگیری"
+                )),
             ][index.column()]
         if role == Qt.ItemDataRole.ToolTipRole:
             return card["source_sentence"]
@@ -113,10 +124,25 @@ class LibraryModel(QAbstractTableModel):
 
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
         if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
-            return self.HEADERS[section]
+            return tr(self.HEADERS[section])
         return None
 
     def reset_rows(self, rows):
         self.beginResetModel()
         self.rows = rows
         self.endResetModel()
+
+
+class DeckModel(LibraryModel):
+    HEADERS = ["نام بسته", "دسته", "تعداد کارت‌ها", "نیاز به تکمیل معنی"]
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if not index.isValid():
+            return None
+        row = self.rows[index.row()]
+        if role == Qt.ItemDataRole.DisplayRole:
+            return [row["title"], row["category"] or tr("بدون دسته"),
+                    row["count"], row["pending"]][index.column()]
+        if role == Qt.ItemDataRole.TextAlignmentRole and index.column() >= 2:
+            return Qt.AlignmentFlag.AlignCenter
+        return None

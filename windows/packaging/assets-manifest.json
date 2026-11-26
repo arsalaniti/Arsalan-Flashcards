@@ -30,14 +30,24 @@
     "size": 233214
   },
   {
+    "path": "vocabcast/assets/context-translation.json",
+    "sha256": "055d5bdfc7070a00eef3f5a9dc368f98f3ada38fc9022cb5f5da4ea209e62232",
+    "size": 12758
+  },
+  {
     "path": "vocabcast/assets/demo.txt",
     "sha256": "145a54fad27a07c965a0b271c2e49b5ecbc29ca34ff5a4cfbe8b82fd46338d5c",
     "size": 900
   },
   {
+    "path": "vocabcast/assets/help-en.md",
+    "sha256": "f1f2fb14aa4594b82125bc7311b2312bda7bfd25e9ef6757c5ede7c7f4b37d44",
+    "size": 1801
+  },
+  {
     "path": "vocabcast/assets/help-fa.md",
-    "sha256": "4aa9efb1e6874b932248664157d9713dbcdf09fc5c2b0c59fda0257e7f4db415",
-    "size": 8868
+    "sha256": "6738c6dd70a1db5c275dcec7f26c173656a611fefbc5caf8e1e582a23f39928a",
+    "size": 2954
   },
   {
     "path": "vocabcast/assets/icon.png",
@@ -50,9 +60,14 @@
     "size": 723
   },
   {
+    "path": "vocabcast/assets/lexical-attribution.md",
+    "sha256": "c9d4a26a5b060a3818c10eeae0970bef49dbc6579b29c54c94720cd7bb1cc69d",
+    "size": 1673
+  },
+  {
     "path": "vocabcast/assets/locales/en.json",
-    "sha256": "3d4c0d9fb0556b60cdc19c40254314440055e342582573bafa373cf09ae0f7c9",
-    "size": 310
+    "sha256": "545eba6e1c9405c099d13d180d591537b68c1d9fd441b20d22e5bd6f67b66f00",
+    "size": 25255
   },
   {
     "path": "vocabcast/assets/locales/fa.json",
@@ -61,8 +76,8 @@
   },
   {
     "path": "vocabcast/assets/model_catalog.json",
-    "sha256": "3fdbd3a7cdcec9f34650ccc71fdb409dfb080f35972a25f931d16fd1f6a07c91",
-    "size": 3227
+    "sha256": "a90b2c1603266bd35dd667b1ef253bc1bd1a7ce076a8e727c83a919ed03357bd",
+    "size": 4154
   },
   {
     "path": "vocabcast/assets/nltk_data/corpora/cmudict.zip",
@@ -95,6 +110,11 @@
     "size": 46462
   },
   {
+    "path": "vocabcast/assets/persian-wordnet.tab.gz",
+    "sha256": "5d2c2d14bb816df67b69a64fe12fb79cafb237c53260b1c39a94c86f95b9ff67",
+    "size": 255193
+  },
+  {
     "path": "vocabcast/assets/smoke/jfk.mkv",
     "sha256": "0309138b0fb3423b8eb6f91a36fabb0cd10f233040d592c4a02db1f580374dda",
     "size": 102324
@@ -116,7 +136,17 @@
   },
   {
     "path": "vocabcast/assets/theme.qss",
-    "sha256": "9aa8d6fcf0107e25bd1cfacc108a5b119bd7d8e7a6800f17ae35b2480f0b8703",
-    "size": 3170
+    "sha256": "8eb40941b812f5f6c757b41b4510b4d5660ad7949146dd4a87401706808690bc",
+    "size": 4203
+  },
+  {
+    "path": "vocabcast/assets/wiktionary-cefr.json.gz",
+    "sha256": "85fca5cf0a5daedfed9edb01a8e96c3df3ba9394f32126c7f6bd30cf546f6e7f",
+    "size": 3819547
+  },
+  {
+    "path": "vocabcast/assets/word-structure.json",
+    "sha256": "d2d2325a32797a468d5fa8b65b70c332457502feadc7918f7d0de00d8afe8db7",
+    "size": 4811
   }
 ]

@@ -97,6 +97,16 @@ class CardContent:
     provenance: list[str] = field(default_factory=list)
     usage_note: str = ""
     generation_signature: str = ""
+    answer_status: str = ""
+    sentence_translation_status: str = ""
+    etymology: str = ""
+    morphology: list[dict[str, str]] = field(default_factory=list)
+    morphology_note: list[str] = field(default_factory=list)
+    examples: list[str] = field(default_factory=list)
+    synonyms: list[str] = field(default_factory=list)
+    antonyms: list[str] = field(default_factory=list)
+    compounds: list[str] = field(default_factory=list)
+    verse: dict[str, str] = field(default_factory=dict)
 
     def validate(self, candidate: Candidate) -> None:
         required = (
@@ -109,8 +119,12 @@ class CardContent:
             self.simple_example,
             self.example_translation,
         )
-        if not all(isinstance(v, str) and v.strip() for v in required):
+        if self.answer_status not in ("", "dictionary", "suggested", "manual", "pending"):
+            raise ValueError("Invalid answer status")
+        if not self.answer_status and not all(isinstance(v, str) and v.strip() for v in required):
             raise UserError("اطلاعات دوزبانهٔ این واژه کامل نیست؛ کارت ناقص ذخیره نشد.")
+        if self.answer_status and (bool(self.persian.strip()) != (self.answer_status != "pending")):
+            raise UserError("وضعیت پاسخ و معنی فارسی کارت با هم همخوان نیستند.")
         if (
             self.source_sentence != candidate.sentence
             or self.start != candidate.start
@@ -120,7 +134,9 @@ class CardContent:
         if self.item != candidate.item or self.level != candidate.level or self.pos != candidate.pos:
             raise ValueError("Candidate identity mismatch")
         for value in (self.persian, self.source_translation, self.example_translation):
-            if not any("\u0600" <= c <= "\u06ff" and unicodedata.category(c).startswith("L") for c in value):
+            if value and not any(
+                "\u0600" <= c <= "\u06ff" and unicodedata.category(c).startswith("L") for c in value
+            ):
                 raise UserError("معنی و ترجمهٔ هر دو جمله باید متن فارسی داشته باشند؛ در پیش‌نمایش اصلاح کن.")
 
     def to_dict(self) -> dict:
@@ -152,5 +168,5 @@ def merge_candidates(rows):
 
 
 def generation_signature(candidate, title):
-    payload = {"candidate": candidate.to_dict(), "title": title, "enrichment_version": 3}
+    payload = {"candidate": candidate.to_dict(), "title": title, "enrichment_version": 4}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()

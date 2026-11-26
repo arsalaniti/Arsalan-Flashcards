@@ -47,6 +47,15 @@ def run(report_path: Path | None, models_dir: Path | None):
         models = ModelManager(models_dir or Paths.default().models)
         require(models.ready("whisper-tiny"), "Real, SHA-256-verified local speech model installed")
         require(models.ready("translate-en-fa"), "Real, SHA-256-verified local translation model installed")
+        if models.ready("translate-hplt"):
+            from .translation import LocalTranslator
+            from .lexical_evidence import persian_key
+
+            translator = LocalTranslator(models.path("translate-hplt"), 2, hplt=True)
+            translated = translator.translate("Inflation erodes the purchasing power of money.")
+            require(persian_key("قدرت خرید") in persian_key(translated),
+                    "Bundled runtime converts and runs the real HPLT English–Persian model")
+            del translator
         if platform.system() == "Linux" and not os.environ.get("DISPLAY"):
             os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
         from PySide6.QtCore import QEventLoop, Qt, QTimer
