@@ -8,6 +8,9 @@ from datetime import datetime, timezone
 from typing import Any
 
 LEVELS = ("A1", "A2", "B1", "B2", "C1", "C2")
+ANSWER_PENDING = "معنی فارسی در این بافت نیازمند تکمیل است."
+ANSWER_SUGGESTED = "معنی پیشنهادیِ ماشینی است؛ با جملهٔ منبع تطبیق بده."
+SOURCE_TRANSLATION_PENDING = "ترجمهٔ قابل‌استفادهٔ جملهٔ منبع آماده نیست."
 
 
 class UserError(Exception):
@@ -99,10 +102,12 @@ class CardContent:
     generation_signature: str = ""
     answer_status: str = ""
     sentence_translation_status: str = ""
+    example_translation_status: str = ""
     etymology: str = ""
     morphology: list[dict[str, str]] = field(default_factory=list)
     morphology_note: list[str] = field(default_factory=list)
     examples: list[str] = field(default_factory=list)
+    example_translations: dict[str, str] = field(default_factory=dict)
     synonyms: list[str] = field(default_factory=list)
     antonyms: list[str] = field(default_factory=list)
     compounds: list[str] = field(default_factory=list)
@@ -125,6 +130,8 @@ class CardContent:
             raise UserError("اطلاعات دوزبانهٔ این واژه کامل نیست؛ کارت ناقص ذخیره نشد.")
         if self.answer_status and (bool(self.persian.strip()) != (self.answer_status != "pending")):
             raise UserError("وضعیت پاسخ و معنی فارسی کارت با هم همخوان نیستند.")
+        if self.persian.strip() and not self.contextual_meaning.strip():
+            raise UserError("برای این کارت معنی در بافت را هم وارد کن.")
         if (
             self.source_sentence != candidate.sentence
             or self.start != candidate.start
@@ -133,7 +140,9 @@ class CardContent:
             raise ValueError("Source provenance mismatch")
         if self.item != candidate.item or self.level != candidate.level or self.pos != candidate.pos:
             raise ValueError("Candidate identity mismatch")
-        for value in (self.persian, self.source_translation, self.example_translation):
+        if not set(self.example_translations).issubset(set(self.examples) - {self.simple_example}):
+            raise ValueError("Translation does not match an additional example")
+        for value in (self.persian, self.source_translation, self.example_translation, *self.example_translations.values()):
             if value and not any(
                 "\u0600" <= c <= "\u06ff" and unicodedata.category(c).startswith("L") for c in value
             ):
@@ -168,5 +177,5 @@ def merge_candidates(rows):
 
 
 def generation_signature(candidate, title):
-    payload = {"candidate": candidate.to_dict(), "title": title, "enrichment_version": 4}
+    payload = {"candidate": candidate.to_dict(), "title": title, "enrichment_version": 5}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()

@@ -75,6 +75,13 @@ class Lexicon:
         self.phrases.update(k for k in self.curated if " " in k)
         self.phrases.update(k for k in self.editorial_by_item if " " in k)
         self.phrases.update(k for k in self.context_glossary if " " in k)
+        self.context_verb_phrases = {
+            phrase for phrase in self.context_glossary if " " in phrase and self.senses(phrase, "v")
+        }
+        self.context_verb_starts = defaultdict(set)
+        for phrase in self.context_verb_phrases:
+            parts = phrase.split()
+            self.context_verb_starts[parts[0]].add(len(parts))
         self.phrase_starts = defaultdict(set)
         for phrase in self.phrases:
             parts = phrase.split()
@@ -315,7 +322,9 @@ class Lexicon:
                     found.append(
                         (item, word, code, None if code else GRAMMAR_NAMES.get(tag, "function word"))
                     )
+                    verb = self.lemma(written[i], "v")
                     sizes = self.phrase_starts.get(item, set()) | self.phrase_starts.get(written[i], set())
+                    sizes |= self.context_verb_starts.get(verb, set())
                     for size in sorted(sizes):
                         if i + size > len(base):
                             continue
@@ -323,8 +332,15 @@ class Lexicon:
                         phrase = original_phrase if original_phrase in self.phrases else " ".join(base[i : i + size])
                         surface = sentence[matches[i].start() : matches[i + size - 1].end()]
                         # Do not match across arbitrary punctuation.
-                        if phrase in self.phrases and not re.search(r"[,.!?;:]", surface):
+                        if re.search(r"[,.!?;:]", surface):
+                            continue
+                        if phrase in self.phrases:
                             found.append((phrase, surface, None, None))
+                        else:
+                            # A tagger can call an inflected verb an adverb in a fixed expression.
+                            verb_phrase = " ".join((verb, *written[i + 1 : i + size]))
+                            if verb_phrase in self.context_verb_phrases:
+                                found.append((verb_phrase, surface, "v", None))
                     # Separable phrasal verbs: "give it up", "turn the lights off".
                     if code == "v":
                         for j in range(i + 2, min(len(base), i + 6)):

@@ -1,0 +1,121 @@
+[
+  {
+    "item": "bank",
+    "text": "The hikers rested on the river bank until the rain stopped.",
+    "mean": ["کناره", "ساحل"],
+    "required": [["کنار رودخانه", "کناره رودخانه", "ساحل رودخانه", "لبه رودخانه", "حاشیه رودخانه"], ["استراحت", "آرام گرفتند"], ["باران"]],
+    "forbidden": ["بانک"]
+  },
+  {
+    "item": "interest",
+    "text": "We paid interest on our loan during the winter.",
+    "mean": ["بهره"],
+    "required": [["بهره", "سود"], ["وام", "قرض"], ["زمستان"]]
+  },
+  {
+    "item": "rule out",
+    "text": "The scan helped rule out an internal injury.",
+    "mean": ["منتفی", "کنار"],
+    "required": [["رد", "منتفی", "نبود", "وجود ندارد", "وجود نداشت", "عدم وجود"], ["آسیب", "جراحت", "صدمه"]],
+    "forbidden": ["جلوگیری", "پیشگیری"]
+  },
+  {
+    "item": "rule out",
+    "text": "Doctors cannot rule out another cause of the fever.",
+    "mean": ["منتفی", "کنار"],
+    "required": [["رد", "منتفی", "کنار بگذارند", "حذف", "احتمال دیگری"], ["تب"], ["نمیتوانند", "نمی توانند", "نمیتوان", "نمی توان", "هنوز ممکن"]],
+    "forbidden": ["جلوگیری", "پیشگیری"]
+  },
+  {
+    "item": "flat",
+    "text": "My phone battery was completely flat by noon.",
+    "mean": ["شارژ"],
+    "required": [["خالی", "تخلیه", "شارژش تمام", "شارژ نداشت", "بدون شارژ", "هیچ شارژی"], ["باتری"], ["ظهر"]],
+    "forbidden": ["مسطح", "آپارتمان"]
+  },
+  {
+    "item": "flat",
+    "text": "The engineer placed the battery on a flat surface.",
+    "mean": ["صاف", "مسطح", "هموار"],
+    "required": [["صاف", "مسطح", "هموار"], ["باتری"], ["سطح"]],
+    "forbidden": ["شارژ نداشت", "بدون شارژ"]
+  },
+  {
+    "item": "significant",
+    "text": "The difference was statistically significant in both samples.",
+    "mean": ["معنادار", "معنیدار"],
+    "required": [["معنادار", "معنیدار", "معنی دار", "معنا دار"], ["آماری"], ["نمونه", "نمونهها", "نمونه ها"]]
+  },
+  {
+    "item": "significant",
+    "text": "The leak caused significant damage to the ceiling.",
+    "mean": ["قابل توجه", "مهم", "زیاد", "چشمگیر"],
+    "required": [["قابل توجه", "قابل توجهی", "چشمگیر", "زیادی", "شدید", "قابلتوجهی"], ["سقف"]],
+    "forbidden": ["معنادار", "معنیدار"]
+  },
+  {
+    "item": "charge",
+    "text": "There is no extra charge for delivery on Monday.",
+    "mean": ["هزینه", "مبلغ"],
+    "required": [["هزینه", "مبلغ"], ["حمل", "تحویل", "ارسال"], ["ندارد", "نیست", "نمی شود", "نمیشود", "نمی دهیم", "نمی دهید", "وجود ندارد"], ["دوشنبه"]]
+  },
+  {
+    "item": "break even",
+    "text": "The business only breaks even when sales cover its rent and wages.",
+    "mean": ["سربهسر", "نه سود"],
+    "required": [["سربهسر", "سر به سر", "نه سود", "نه ضرر"], ["اجاره"], ["دستمزد", "حقوق", "دستمزدها"]],
+    "forbidden": ["می شکند", "میشکند"]
+  },
+  {
+    "item": "current",
+    "text": "A strong electric current passed through the copper wire.",
+    "mean": ["جریان"],
+    "required": [["جریان"], ["مس", "مسی"], ["سیم"]],
+    "forbidden": ["فعلی", "کنونی"]
+  },
+  {
+    "item": "current",
+    "text": "The current took the boat downstream after the storm.",
+    "mean": ["جریان"],
+    "required": [["جریان", "جریان آب"], ["قایق"], ["طوفان", "توفان"]],
+    "forbidden": ["جریان برق", "فعلی"]
+  },
+  {
+    "item": "novel",
+    "text": "The team proposed a novel approach to measuring sleep.",
+    "mean": ["نو", "تازه", "جدید"],
+    "required": [["نو", "نوین", "تازه", "جدید", "جدیدی"], ["رویکرد", "روش"], ["خواب"]],
+    "forbidden": ["رمان"]
+  },
+  {
+    "item": "account",
+    "text": "The witness gave a detailed account of the accident.",
+    "mean": ["شرح", "گزارش", "روایت"],
+    "required": [["شرح", "گزارش", "روایت"], ["شاهد"], ["حادثه", "تصادف", "سانحه"]],
+    "forbidden": ["حساب بانکی"]
+  },
+  {
+    "item": "carry out",
+    "text": "Please carry out the inspection before the guests arrive.",
+    "mean": ["انجام", "اجرا"],
+    "required": [["انجام", "اجرا"], ["بازرسی", "بازدید", "بررسی"], ["مهمانان", "مهمانها", "مهمان ها"]]
+  },
+  {
+    "item": "wear off",
+    "text": "The effect of the pain medicine will wear off in the evening.",
+    "mean": ["بین رفتن", "اثر افتادن"],
+    "required": [["از بین", "از اثر", "کاهش", "کم", "تمام", "برطرف"], ["اثر", "تاثیر", "تأثیر"], ["عصر", "شب", "غروب"]]
+  },
+  {
+    "item": "deposit",
+    "text": "The cashier asked me to deposit the cash into my savings account.",
+    "mean": ["واریز"],
+    "required": [["واریز", "سپردهگذاری", "سپرده گذاری"], ["وجه نقد", "پول نقد"], ["پس انداز", "پس اندازم", "پسنداز", "پسانداز", "پساندازم"]]
+  },
+  {
+    "item": "purchasing power",
+    "text": "Rising food prices reduced household purchasing power.",
+    "mean": ["قدرت خرید"],
+    "required": [["قدرت خرید", "توان خرید"], ["غذا", "مواد غذایی", "خوراکی"], ["کاهش", "کم کرد", "پایین آورد"]]
+  }
+]

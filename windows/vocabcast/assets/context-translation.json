@@ -12,7 +12,11 @@
       "operation",
       "survey",
       "work",
-      "audit"
+      "audit",
+      "inspection",
+      "check",
+      "procedure",
+      "assignment"
     ],
     "anchors": [
       "اجرا",
@@ -32,7 +36,11 @@
     "examples": [
       "They will carry out an inspection next week.",
       "The team carried out the experiment twice."
-    ]
+    ],
+    "example_translations": {
+      "They will carry out an inspection next week.": "آن‌ها هفتهٔ آینده بازرسی را انجام می‌دهند.",
+      "The team carried out the experiment twice.": "تیم آزمایش را دو بار انجام داد."
+    }
   },
   "break even": {
     "require": [
@@ -59,12 +67,14 @@
       "After six months, the business finally broke even."
     ],
     "anchors": [
-      "سربهسر",
-      "نهسود",
-      "نهضرر",
-      "سودوزیان",
-      "هزینههایشراجبران",
-      "هزینههایخودراجبران"
+      "سربه‌سر",
+      "سر به سر",
+      "نه سود",
+      "نه ضرر",
+      "سود و زیان",
+      "هزینه‌هایش را جبران",
+      "هزینه‌های خود را جبران",
+      "هزینه‌های خود را پوشش"
     ],
     "replacements": {
       "broke even": "made neither a profit nor a loss",
@@ -75,7 +85,11 @@
     "excludes": [
       "\\bbrok(?:e|en) even (?:as|though|if)\\b"
     ],
-    "sense_id": "break_even.v.01"
+    "sense_id": "break_even.v.01",
+    "example_translations": {
+      "The shop will break even if it sells fifty tickets.": "اگر فروشگاه پنجاه بلیت بفروشد، به نقطهٔ سربه‌سر می‌رسد.",
+      "After six months, the business finally broke even.": "کسب‌وکار سرانجام بعد از شش ماه به نقطهٔ سربه‌سر رسید."
+    }
   },
   "flat": {
     "require": [
@@ -97,64 +111,147 @@
       "We replaced the flat battery with a charged one."
     ],
     "anchors": [
-      "شارژندار",
-      "شارژشتمام",
-      "شارژنداش",
-      "بدونشارژ",
+      "شارژ نداشت",
+      "شارژی نداشت",
+      "شارژ ندارد",
+      "شارژی ندارد",
+      "شارژش تمام",
+      "بدون شارژ",
       "خالی",
       "تخلیه",
-      "شارژآنتمام",
-      "شارژشخالی",
-      "هیچشارژ",
-      "فاقدشارژ"
+      "شارژ آن تمام",
+      "شارژش خالی",
+      "هیچ شارژی",
+      "هیچ شارژ",
+      "فاقد شارژ",
+      "شارژش تموم",
+      "شارژ تمام",
+      "تمام شدن شارژ"
     ],
     "replacements": {
       "battery is flat": "battery has no charge left",
       "battery was flat": "battery had no charge left",
-      "flat battery": "battery with no electrical charge remaining"
+      "flat battery": "battery that had completely discharged",
+      "battery was completely flat": "battery had completely run out of charge",
+      "battery is completely flat": "battery has completely run out of charge",
+      "battery was totally flat": "battery had no charge left at all"
     },
     "patterns": [
       "\\bflat (?:car |phone )?batter(?:y|ies)\\b",
       "\\bbatter(?:y|ies)\\s+(?:is|was|are|were|went|goes|has gone|had gone)\\s+(?:completely |totally )?flat\\b"
-    ]
+    ],
+    "alternatives": [
+      {
+        "battery was completely flat": "battery was completely out of power",
+        "flat battery": "battery that had no charge"
+      }
+    ],
+    "translation_checks": [
+      {
+        "source": "\\b(?:flat\\s+(?:car |phone )?batter(?:y|ies)|batter(?:y|ies).{0,40}\\bflat\\b)",
+        "forbid": [
+          "باتری مسطح",
+          "باتری تخت",
+          "باتری صاف",
+          "باتری مرده"
+        ]
+      }
+    ],
+    "example_translations": {
+      "The battery was flat after I left the lights on.": "بعد از اینکه چراغ‌ها را روشن گذاشتم، شارژ باتری تمام شد.",
+      "We replaced the flat battery with a charged one.": "باتری بی‌شارژ را با یک باتری شارژشده عوض کردیم."
+    }
   },
   "bank": {
     "editorial_id": "bank.river",
     "anchors": [
-      "کناررود",
-      "کنارهیرود",
-      "ساحلرود",
-      "حاشیهرود",
-      "کرانهرود",
-      "کنارهرود",
-      "کرانهیرود",
-      "لبهرود",
+      "کنار رودخانه",
+      "کناره رودخانه",
+      "ساحل رودخانه",
+      "حاشیه رودخانه",
+      "کرانه رودخانه",
+      "لبه رودخانه",
+      "کنار رود",
+      "کناره رود",
+      "حاشیه رود",
+      "ساحل رود",
+      "کنار جویبار",
       "ساحل",
-      "کناریرود"
+      "کنار رودها",
+      "لبه رود",
+      "کنار نهر",
+      "لبه نهر",
+      "ساحل نهر"
     ],
     "replacements": {
       "river bank": "edge of the river",
       "river banks": "edges of the river",
       "bank of the river": "edge of the river",
-      "bank of the stream": "edge of the stream"
-    }
+      "bank of the stream": "edge of the stream",
+      "rested on the river bank": "took a rest on the edge of the river",
+      "rested by the river bank": "took a rest beside the river"
+    },
+    "translation_checks": [
+      {
+        "source": "\\brested\\b",
+        "require": [
+          [
+            "استراحت کردند",
+            "استراحت کرد",
+            "استراحت کردیم",
+            "آرام گرفتند",
+            "آرام گرفت"
+          ]
+        ]
+      },
+      {
+        "source": "\\bboats?\\b",
+        "require": [
+          [
+            "قایق",
+            "قایق ها",
+            "قایق‌ها",
+            "قایقهای",
+            "قایق‌های"
+          ]
+        ]
+      }
+    ]
   },
   "interest": {
     "editorial_id": "interest.finance",
     "anchors": [
       "بهره",
+      "بهرهٔ وام",
+      "بهره وام",
+      "نرخ بهره",
       "سود",
-      "هزینهاستقراض",
-      "هزینهقرض",
-      "هزینهگرفتن",
-      "هزینهگرف"
+      "سود وام"
     ],
     "replacements": {
       "interest rate": "rate of interest",
-      "pay interest": "pay the borrowing fee",
-      "charged interest": "charged loan interest",
-      "paid interest": "paid the borrowing fee"
-    }
+      "paid interest on": "paid the interest, or the cost of borrowing, on",
+      "pay interest on": "pay the interest, or the cost of borrowing, on",
+      "charged interest": "charged loan interest"
+    },
+    "alternatives": [
+      {
+        "paid interest on": "paid the cost of borrowing on",
+        "pay interest on": "pay the cost of borrowing on"
+      }
+    ],
+    "translation_repairs": [
+      {
+        "source": "^(?!.*\\b(?:costs?|fees?)\\b).*\\b(?:pay|pays|paid|paying)\\s+(?:the\\s+)?interest\\s+on\\b",
+        "target": "(?<!\\w)هزینه(?:[ ‌]?ها)?(?:[ ‌]?ی)?\\s+(?:وام|قرض)(?!\\w)",
+        "replace": "بهرهٔ وام"
+      },
+      {
+        "source": "\\b(?:pay|pays|paid|paying)\\s+(?:the\\s+)?interest\\s+on\\b",
+        "target": "(?<!\\w)(?:سود|هزینه) یا (بهره)(?!\\w)",
+        "replace": "\\1"
+      }
+    ]
   },
   "wear off": {
     "require": [
@@ -182,9 +279,12 @@
       "The excitement wore off after a few days."
     ],
     "anchors": [
-      "ازبین",
-      "ازاثر",
-      "کمشد",
+      "از بین",
+      "از اثر",
+      "کم شد",
+      "کم شود",
+      "کم می‌شود",
+      "کم می شود",
       "کاهش",
       "محو",
       "تمام",
@@ -195,6 +295,10 @@
       "wears off": "gradually stops having an effect",
       "wearing off": "gradually losing its effect",
       "wear off": "gradually stop having an effect"
+    },
+    "example_translations": {
+      "The effect of the medicine began to wear off.": "اثر دارو کم‌کم از بین رفت.",
+      "The excitement wore off after a few days.": "هیجان بعد از چند روز فروکش کرد."
     }
   },
   "take over": {
@@ -224,18 +328,24 @@
       "The smaller team took over management of the project."
     ],
     "anchors": [
-      "بهعهده",
+      "به عهده",
+      "بر عهده",
+      "به‌عهده",
       "برعهده",
-      "برعهد",
-      "بهعهدهگرف",
       "کنترل",
       "مدیریت",
-      "ریاست"
+      "ریاست",
+      "اختیار",
+      "سرپرستی"
     ],
     "replacements": {
       "took over": "assumed control of",
       "takes over": "takes control",
       "take over": "take control"
+    },
+    "example_translations": {
+      "A new director will take over next month.": "ماه آینده مدیر تازه‌ای مسئولیت را به‌عهده می‌گیرد.",
+      "The smaller team took over management of the project.": "تیم کوچک‌تر مدیریت پروژه را به‌عهده گرفت."
     }
   },
   "rule out": {
@@ -247,7 +357,14 @@
       "infection",
       "diagnosis",
       "doctor",
-      "exclude"
+      "exclude",
+      "scan",
+      "injury",
+      "defect",
+      "fault",
+      "cause",
+      "mechanical",
+      "risk"
     ],
     "answer": "منتفی دانستن؛ کنار گذاشتن یک احتمال",
     "definition": "to exclude something as a possibility",
@@ -266,17 +383,70 @@
     "anchors": [
       "رد",
       "منتفی",
-      "کنار",
-      "بعید",
-      "حذف"
+      "کنار بگذارد",
+      "کنار بگذارند",
+      "کنار گذاشت",
+      "بعید نیست",
+      "عدم وجود",
+      "وجود ندارد",
+      "وجود نداشت",
+      "نبود"
     ],
     "replacements": {
-      "ruled out": "excluded the possibility of",
-      "rules out": "excludes",
-      "rule out": "exclude",
-      "ruling out": "excluding"
+      "helped rule out": "helped confirm the absence of",
+      "helps rule out": "helps confirm the absence of",
+      "help rule out": "help confirm the absence of",
+      "ruled out": "dismissed the possibility of",
+      "rules out": "dismisses the possibility of",
+      "rule out": "dismiss the possibility of",
+      "ruling out": "dismissing the possibility of"
     },
-    "sense_id": "rule_out.v.03"
+    "sense_id": "rule_out.v.03",
+    "translation_checks": [
+      {
+        "source": "^(?!.*\\b(?:prevent|avoid|protect|eliminate)\\w*\\b).+$",
+        "forbid": [
+          "جلوگیری",
+          "پیشگیری",
+          "جلوى",
+          "از بین بردن",
+          "از بین می برد",
+          "از بین ببرد",
+          "از بین ببرند"
+        ]
+      },
+      {
+        "source": "\\b(?:cannot|can not|can't|could not|couldn't)\\s+(?:fully\\s+)?rule out\\b",
+        "require": [
+          [
+            "نمی‌توان",
+            "نمی توان",
+            "نمی‌توانند",
+            "نمی توانند",
+            "نمی‌توانیم",
+            "نمی توانیم",
+            "نمی‌توانست",
+            "نمی توانست",
+            "هنوز ممکن",
+            "همچنان ممکن"
+          ]
+        ]
+      },
+      {
+        "source": "\\b(?:infection|infections)\\b",
+        "require": [
+          [
+            "عفونت",
+            "عفونت ها",
+            "عفونت‌های"
+          ]
+        ]
+      }
+    ],
+    "example_translations": {
+      "The doctor ordered a test to rule out an infection.": "پزشک برای رد احتمال عفونت درخواست آزمایش داد.",
+      "We cannot rule out another explanation.": "نمی‌توانیم احتمال یک توضیح دیگر را رد کنیم."
+    }
   },
   "mean": {
     "editorial_id": "mean.average",
@@ -296,18 +466,35 @@
   "significant": {
     "editorial_id": "significant.statistics",
     "anchors": [
-      "آماریمعنادار",
-      "آماریمعنیدار",
-      "معناداریآماری",
-      "معنیداریآماری",
       "معنادار",
-      "معنیدار"
+      "معناداری",
+      "معنی‌دار",
+      "معنی‌داری",
+      "معنی دار",
+      "معنا دار"
     ],
     "replacements": {
-      "was statistically significant": "had statistical significance",
-      "is statistically significant": "has statistical significance",
-      "statistically significant": "significant in statistical terms"
-    }
+      "statistically significant": "significant from a statistical point of view"
+    },
+    "translation_checks": [
+      {
+        "source": "\\bstatistically significant\\b",
+        "require": [
+          [
+            "آماری",
+            "آماری‌بودن",
+            "آمار"
+          ]
+        ]
+      }
+    ],
+    "translation_repairs": [
+      {
+        "source": "\\bstatistically significant\\b",
+        "target": "((?<!\\w)(?:از\\s+(?:نظر|لحاظ|جنبه)\\s+آماری|به\\s+صورت\\s+آماری)[^.!?؟]{0,32}?\\s)قابل[ ‌]+توجه(ی)?(?!\\w)",
+        "replace": "\\1معنادار\\2"
+      }
+    ]
   },
   "argument": {
     "require": [
@@ -366,11 +553,15 @@
       "Real wages measure purchasing power after accounting for inflation."
     ],
     "anchors": [
-      "قدرتخرید",
-      "توانخرید"
+      "قدرت خرید",
+      "توان خرید"
     ],
     "replacements": {
       "purchasing power": "buying power"
+    },
+    "example_translations": {
+      "Higher prices reduce household purchasing power.": "قیمت‌های بالاتر قدرت خرید خانوار را کاهش می‌دهند.",
+      "Real wages measure purchasing power after accounting for inflation.": "دستمزد واقعی قدرت خرید را با در نظر گرفتن تورم نشان می‌دهد."
     }
   },
   "bank account": {
@@ -510,6 +701,61 @@
     "examples": [
       "Do not ignore the warning at the entrance.",
       "The report ignored evidence from earlier studies."
+    ]
+  },
+  "current": {
+    "editorial_id": "current.water",
+    "anchors": [
+      "جریان",
+      "جریان آب",
+      "جریان‌های آب"
+    ],
+    "replacements": {
+      "the current took": "the flow of water carried",
+      "the current swept": "the flow of water swept",
+      "the current carried": "the flow of water carried"
+    },
+    "translation_checks": [
+      {
+        "source": "\\b(?:boat|vessel|raft|swimmer)\\b",
+        "forbid": [
+          "جریان برق",
+          "جریان الکتریکی"
+        ]
+      }
+    ]
+  },
+  "charge": {
+    "editorial_id": "charge.fee",
+    "anchors": [
+      "هزینه",
+      "هزینه‌ای",
+      "مبلغ",
+      "کارمزد",
+      "اضافه‌بها"
+    ],
+    "replacements": {
+      "charge for": "fee for",
+      "extra charge": "additional fee"
+    },
+    "translation_checks": [
+      {
+        "source": "\\b(?:no|without an?)\\s+(?:extra\\s+)?charge\\b",
+        "require": [
+          [
+            "ندارد",
+            "نیست",
+            "وجود ندارد",
+            "نمی شود",
+            "نمی‌شود",
+            "دریافت نمی‌شود",
+            "دریافت نمی شود",
+            "نمی گیرند",
+            "نمی‌گیرند",
+            "رایگان"
+          ]
+        ]
+      }
     ]
   }
 }

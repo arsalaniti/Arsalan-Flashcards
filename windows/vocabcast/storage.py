@@ -380,7 +380,7 @@ class Store:
             ]
 
     def edit_card(self, deck_id, vid, content):
-        from .domain import CardContent
+        from .domain import ANSWER_PENDING, ANSWER_SUGGESTED, SOURCE_TRANSLATION_PENDING, CardContent
 
         content = dict(content)
         with self.connect() as db:
@@ -390,22 +390,49 @@ class Store:
             if not old:
                 raise UserError("کارت پیدا نشد.")
             original = json.loads(old[0])
-            if content.get("answer_status") and content["persian"] != original["persian"]:
+            warnings = list(content.get("warnings", ()))
+            provenance = list(content.get("provenance", ()))
+            if not content.get("answer_status"):
+                content["answer_status"] = "suggested" if content["persian"].strip() else "pending"
+            if content["persian"] != original["persian"]:
                 content["answer_status"] = "manual" if content["persian"].strip() else "pending"
-                if content["answer_status"] == "manual":
-                    content["warnings"] = [
-                        value for value in content.get("warnings", ()) if value not in (
-                            "معنی فارسی در این بافت نیازمند تکمیل است.",
-                            "معنی پیشنهادیِ ماشینی است؛ با جملهٔ منبع تطبیق بده.",
-                        )
-                    ]
+                if original["contextual_meaning"] == original["persian"] == content["contextual_meaning"]:
+                    content["contextual_meaning"] = content["persian"]
+                warnings = [message for message in warnings if message not in (ANSWER_PENDING, ANSWER_SUGGESTED)]
+                if content["answer_status"] == "pending":
+                    warnings.append(ANSWER_PENDING)
+                provenance = [entry for entry in provenance if not entry.startswith("Persian answer:")]
+                if content["persian"]:
+                    provenance.append("Persian answer: edited by user")
             if content["source_translation"] != original["source_translation"]:
                 content["sentence_translation_status"] = "manual" if content["source_translation"] else "pending"
-            if content["simple_example"] != original["simple_example"] and content.get("examples"):
+                warnings = [message for message in warnings if message != SOURCE_TRANSLATION_PENDING]
+                if not content["source_translation"]:
+                    warnings.append(SOURCE_TRANSLATION_PENDING)
+                provenance = [entry for entry in provenance if not entry.startswith("Source sentence:")]
+                if content["source_translation"]:
+                    provenance.append("Source sentence: translation edited by user")
+            if content["simple_example"] != original["simple_example"]:
                 example = content["simple_example"]
-                content["examples"] = list(dict.fromkeys(x for x in [
-                    example, *(old for old in content["examples"] if old != original["simple_example"])
-                ] if x))
+                content["examples"] = list(dict.fromkeys(x for x in (
+                    example, *[s for s in content.get("examples", ()) if s != original["simple_example"]]
+                ) if x))
+                translations = dict(content.get("example_translations", {}))
+                if content["example_translation"] == original["example_translation"]:
+                    content["example_translation"] = ""
+                status = "manual" if content["example_translation"] else ""
+                if not content["example_translation"] and example in translations:
+                    content["example_translation"] = translations[example]
+                    status = "reference"
+                content["example_translations"] = {s: t for s, t in translations.items()
+                                                   if s in content["examples"] and s != example}
+                content["example_translation_status"] = status
+            elif content["example_translation"] != original["example_translation"]:
+                content["example_translation_status"] = "manual" if content["example_translation"] else ""
+            if any(content[key] != original[key] for key in ("simple_example", "example_translation")):
+                provenance = [entry for entry in provenance if not entry.startswith("Additional example:")]
+            content["warnings"] = warnings
+            content["provenance"] = provenance
             card = CardContent(**content)
 
             for field in ("item", "source_title", "source_sentence", "start", "passage"):

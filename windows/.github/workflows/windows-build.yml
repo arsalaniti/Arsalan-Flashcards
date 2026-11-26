@@ -28,7 +28,7 @@ jobs:
       - name: Make the compiled installer available before large model downloads
         uses: actions/upload-artifact@v4
         with:
-          name: VocabCast-0.3.0-Windows-x64-Installer
+          name: VocabCast-0.3.1-Windows-x64-Installer
           path: release/
           retention-days: 90
           if-no-files-found: error
@@ -74,7 +74,7 @@ jobs:
         if: ${{ always() && (github.event_name != 'workflow_dispatch' || inputs.verify_models) }}
         uses: actions/upload-artifact@v4
         with:
-          name: VocabCast-0.3.0-Windows-model-verification
+          name: VocabCast-0.3.1-Windows-model-verification
           path: |
             release/*acceptance.json
             release/*speech.json
@@ -99,7 +99,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: VocabCast-0.3.0-Windows-x64-Installer
+          name: VocabCast-0.3.1-Windows-x64-Installer
           path: downloaded
       - name: Install as a normal user, provision models in bundled runtime, test without developer tools
         shell: pwsh
@@ -127,7 +127,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: VocabCast-0.3.0-clean-Windows-verification
+          name: VocabCast-0.3.1-clean-Windows-verification
           retention-days: 90
           path: clean-windows-acceptance.json
           if-no-files-found: warn

@@ -1,17 +1,18 @@
-name: VocabCast Windows 0.3.0
+name: VocabCast Windows 0.3.1
 
 on:
   push:
     branches: [main]
     paths:
       - 'windows/**'
+      - '.github/workflows/windows-release.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: vocabcast-windows-030
+  group: vocabcast-windows-release
   cancel-in-progress: false
 
 jobs:
@@ -63,11 +64,11 @@ jobs:
         run: ./scripts/build-windows.ps1
       - name: Archive the source used for this installer
         run: |
-          git -C .. archive --format=zip --prefix=VocabCast/ -o windows/release/VocabCast_0.3.0_Source.zip HEAD:windows
+          git -C .. archive --format=zip --prefix=VocabCast/ -o windows/release/VocabCast_0.3.1_Source.zip HEAD:windows
           if ($LASTEXITCODE -ne 0) { throw 'Source archive failed.' }
       - uses: actions/upload-artifact@v4
         with:
-          name: VocabCast-0.3.0-Windows-x64-Installer
+          name: VocabCast-0.3.1-Windows-x64-Installer
           path: |
             windows/release/*Setup.exe
             windows/release/*Source.zip
@@ -76,18 +77,31 @@ jobs:
             windows/release/unit-tests.xml
           if-no-files-found: error
           retention-days: 90
+      - name: Check out the previous Windows release for the translation comparison
+        uses: actions/checkout@v5
+        with:
+          ref: refs/tags/v0.3.0-windows
+          path: previous-release
+          persist-credentials: false
       - name: Provision and test the Persian translation models
         run: |
           $models = Join-Path $env:RUNNER_TEMP 'vocabcast-models'
           .venv\Scripts\python.exe -m vocabcast --provision-models --accept-model-downloads --models-dir $models
           if ($LASTEXITCODE -ne 0) { throw 'Model provisioning failed.' }
+          $env:PYTHONPATH = Join-Path $env:GITHUB_WORKSPACE 'previous-release\windows'
+          .venv\Scripts\python.exe scripts/evaluate-translation-031.py --models-dir $models --report release/translation-holdout-030.json
+          if ($LASTEXITCODE -ne 0) { throw 'Previous release benchmark failed.' }
           $env:PYTHONPATH = "$pwd"
-          .venv\Scripts\python.exe scripts/evaluate-translation-030.py --models-dir $models --report release/translation-context.json
+          .venv\Scripts\python.exe scripts/evaluate-translation-031.py --models-dir $models --report release/translation-holdout-031.json
           if ($LASTEXITCODE -ne 0) { throw 'Real Persian translation check failed.' }
-          $quality = Get-Content release/translation-context.json -Raw | ConvertFrom-Json
-          if ($quality.summary.contextual_anchor -le $quality.summary.baseline_anchor) {
-            throw 'Contextual translations did not improve over M2M100 on the challenge set.'
+          $before = (Get-Content release/translation-holdout-030.json -Raw | ConvertFrom-Json).summary
+          $after = (Get-Content release/translation-holdout-031.json -Raw | ConvertFrom-Json).summary
+          if ($after.translation_checks_passed -le $before.translation_checks_passed -or
+              $after.answer_checks_passed -lt $before.answer_checks_passed) {
+            throw 'Contextual translation regression in the Windows comparison.'
           }
+          $before | ConvertTo-Json -Compress
+          $after | ConvertTo-Json -Compress
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           $env:QT_QPA_PLATFORM = 'offscreen'
           $report = Join-Path $pwd 'release\frozen-acceptance.json'
@@ -96,9 +110,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: VocabCast-0.3.0-Persian-translation-verification
+          name: VocabCast-0.3.1-Persian-translation-verification
           path: |
-            windows/release/translation-context.json
+            windows/release/translation-holdout-031.json
+            windows/release/translation-holdout-030.json
             windows/release/frozen-acceptance.json
           if-no-files-found: warn
 
@@ -109,14 +124,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: VocabCast-0.3.0-Windows-x64-Installer
+          name: VocabCast-0.3.1-Windows-x64-Installer
           path: package
       - name: Install and verify the new desktop flow without developer tools
         shell: pwsh
         run: |
           $installer = Get-ChildItem package -Filter '*Setup.exe' -Recurse | Select-Object -First 1
           if (!$installer) { throw 'Installer missing.' }
-          $appdir = Join-Path $env:LOCALAPPDATA 'Programs\VocabCast-030-test'
+          $appdir = Join-Path $env:LOCALAPPDATA 'Programs\VocabCast-031-test'
           $install = Start-Process $installer.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$appdir`"") -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw 'Installer failed.' }
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -130,7 +145,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: VocabCast-0.3.0-Installed-Windows-screens-and-tests
+          name: VocabCast-0.3.1-Installed-Windows-screens-and-tests
           path: desktop-proof/
           if-no-files-found: warn
 
@@ -142,15 +157,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: VocabCast-0.3.0-Windows-x64-Installer
+          name: VocabCast-0.3.1-Windows-x64-Installer
           path: installer
       - uses: actions/download-artifact@v4
         with:
-          name: VocabCast-0.3.0-Persian-translation-verification
+          name: VocabCast-0.3.1-Persian-translation-verification
           path: verification
       - uses: actions/download-artifact@v4
         with:
-          name: VocabCast-0.3.0-Installed-Windows-screens-and-tests
+          name: VocabCast-0.3.1-Installed-Windows-screens-and-tests
           path: desktop-proof
       - name: Publish a private repository pre-release
         shell: bash
@@ -159,15 +174,16 @@ jobs:
           RELEASE_COMMIT: ${{ needs.source.outputs.commit }}
         run: |
           set -euo pipefail
-          tag=v0.3.0-windows
+          tag=v0.3.1-windows
           stage=$(mktemp -d)
           trap 'rm -rf "$stage"' EXIT
-          unzip -q installer/VocabCast_0.3.0_Source.zip -d "$stage"
+          unzip -q installer/VocabCast_0.3.1_Source.zip -d "$stage"
           (cd "$stage/VocabCast" && sha256sum --quiet -c SOURCE_SHA256SUMS.txt)
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$RELEASE_COMMIT" \
-              --title 'VocabCast 0.3.0 · Windows x64' --prerelease \
-              --notes 'Windows redesign, contextual Persian vocabulary, editable decks, and per-deck Anki export. Tested in a clean Windows runner.'
+              --title 'VocabCast 0.3.1 · Windows x64' --prerelease \
+              --notes 'Contextual Persian translation checks, bilingual examples, and safer card editing. Built and tested on separate Windows runners.'
           fi
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber installer/*Setup.exe installer/*Source.zip installer/SHA256SUMS.txt \
-            installer/unit-tests.xml verification/translation-context.json verification/frozen-acceptance.json desktop-proof/desktop-smoke.json
+            installer/unit-tests.xml verification/translation-holdout-030.json verification/translation-holdout-031.json \
+            verification/frozen-acceptance.json desktop-proof/desktop-smoke.json

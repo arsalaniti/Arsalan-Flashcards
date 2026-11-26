@@ -12,18 +12,15 @@ def paragraph(value, flow):
     return f'<p dir="{flow}">{text}</p>'
 
 
-def section(title, value, flow):
+def section(title, value, flow, *, label_flow=None):
     if not value:
         return ""
-    return f'<p dir="{direction()}"><b>{escape(tr(title))}</b></p>{paragraph(value, flow)}'
+    heading = label_flow or direction()
+    return f'<p dir="{heading}"><b>{escape(tr(title))}</b></p>{paragraph(value, flow)}'
 
 
 def quick_answer(content):
-    persian = content.get("persian", "")
-    contextual = content.get("contextual_meaning", "")
-    if content.get("answer_status") and any("\u0600" <= c <= "\u06ff" for c in contextual):
-        return contextual.split("؛", 1)[0]
-    return persian.split("؛", 1)[0]
+    return content.get("persian", "").split("؛", 1)[0]
 
 
 def morphology_html(content):
@@ -32,7 +29,7 @@ def morphology_html(content):
     english = language() == "en"
     key = "meaning_en" if english else "meaning_fa"
     for part in content.get("morphology", []):
-        parts.append(section(part["part"], part.get(key), "ltr" if english else "rtl"))
+        parts.append(section(part["part"], part.get(key), "ltr" if english else "rtl", label_flow="ltr"))
     note = content.get("morphology_note", [])
     if len(note) == 2:
         parts.append(paragraph(note[int(english)], direction()))
@@ -47,12 +44,14 @@ def morphology_html(content):
 
 def card_html(content):
     parts = [f'<h2 dir="ltr">{escape(content["item"])}</h2>']
+    source_translation = ("ترجمهٔ پیشنهادی جملهٔ منبع" if content.get("sentence_translation_status") == "suggested"
+                          else "ترجمهٔ فارسی جملهٔ منبع")
     details = [
         ("سطح تقریبی CEFR", content.get("level") or tr("نامشخص"), "ltr"),
         ("معنی فارسی در این منبع", content.get("persian") or tr("نیاز به تکمیل معنی"), "rtl"),
         ("در این بافت", content.get("contextual_meaning"), "auto"),
         ("جملهٔ واقعی منبع", content.get("source_sentence"), "ltr"),
-        ("ترجمهٔ فارسی جملهٔ منبع", content.get("source_translation"), "rtl"),
+        (source_translation, content.get("source_translation"), "rtl"),
         ("تعریف انگلیسی", content.get("definition"), "ltr"),
         ("نقش دستوری", content.get("pos"), "ltr"),
         ("تلفظ نوشتاری IPA", content.get("ipa"), "ltr"),
@@ -74,7 +73,12 @@ def card_html(content):
         for example in filter(None, examples):
             parts.append(paragraph(example, "ltr"))
             if example == content.get("simple_example") and content.get("example_translation"):
-                parts.append(paragraph(content["example_translation"], "rtl"))
+                if content.get("example_translation_status") == "suggested":
+                    parts.append(section("ترجمهٔ پیشنهادی مثال", content["example_translation"], "rtl"))
+                else:
+                    parts.append(paragraph(content["example_translation"], "rtl"))
+            elif translation := content.get("example_translations", {}).get(example):
+                parts.append(paragraph(translation, "rtl"))
     verse = content.get("verse") or {}
     if verse.get("text"):
         parts.append(section("شاهد شعری", verse["text"], "ltr"))

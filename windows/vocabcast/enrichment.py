@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .domain import Candidate, CardContent, UserError
+from .domain import ANSWER_PENDING, ANSWER_SUGGESTED, SOURCE_TRANSLATION_PENDING, Candidate, CardContent, UserError
 from .lexicon import Lexicon
 from .models import check_cancel
 from .lexical_evidence import LexicalEvidence, persian_key, unique
@@ -122,13 +122,11 @@ class Enricher:
             curated.get("persian", "") if not candidate.ambiguous else ""
         )
         additional_examples = manual.get("simple_example", ""), *rule.get("examples", ()), curated.get("example", "")
-        examples = unique([*additional_examples, *lexical["examples"]])
         # Real examples of the same sense already found in the source are useful fallbacks.
-        examples = unique([
-            *examples,
-            *(entry["sentence"] for entry in candidate.extra.get("contexts", ())
-              if entry["sentence"] != candidate.sentence and not candidate.ambiguous),
-        ])[:5]
+        examples = unique(example for example in (
+            *additional_examples, *lexical["examples"],
+            *(entry["sentence"] for entry in candidate.extra.get("contexts", ()) if not candidate.ambiguous),
+        ) if example != candidate.sentence)[:5]
         provenance = [candidate.classification, "Princeton WordNet 3.0", *lexical["sources"]]
         answer_status = "dictionary" if answer else "pending"
         if manual.get("persian"):
@@ -146,28 +144,39 @@ class Enricher:
                 answer_status = "suggested"
                 provenance.append("Persian answer: " + provider)
 
+        references = dict(rule.get("example_translations", {}))
+        if curated.get("example") and curated.get("example_fa"):
+            references[curated["example"]] = curated["example_fa"]
         sentence_fa = manual.get("source_translation") or ""
         translation_status = "manual" if sentence_fa else "pending"
-        if not sentence_fa:
-            sentence_fa, provider, aligned = self.context.translate(candidate.sentence, rule=rule, cancel=cancel)
-            if sentence_fa and aligned:
+        if not sentence_fa and candidate.sentence in references:
+            sentence_fa = references[candidate.sentence]
+            translation_status = "reference"
+            provenance.append("Source sentence: matching VocabCast bilingual example")
+        elif not sentence_fa:
+            sentence_fa, provider, accepted = self.context.translate(candidate.sentence, rule=rule, cancel=cancel)
+            if accepted:
                 translation_status = "suggested"
                 provenance.append("Source sentence: " + provider)
-            elif not aligned:
-                # Do not publish a literal machine error when known meaning is absent.
-                sentence_fa = ""
 
         simple = next(iter(examples), "")
         example_fa = manual.get("example_translation", "") if simple == manual.get("simple_example") else ""
-        if not example_fa and simple and simple == curated.get("example"):
-            example_fa = curated.get("example_fa", "")
+        example_status = "manual" if example_fa else ""
+        if not example_fa and simple in references:
+            example_fa, example_status = references[simple], "reference"
+        elif simple and not example_fa and not candidate.ambiguous:
+            example_fa, provider, accepted = self.context.translate(simple, rule=rule, cancel=cancel)
+            if accepted:
+                example_status = "suggested"
+                provenance.append("Additional example: " + provider)
+        extra_translations = {example: references[example] for example in examples[1:] if example in references}
         warnings = list(candidate.warnings)
         if answer_status == "suggested":
-            warnings.append("معنی پیشنهادیِ ماشینی است؛ با جملهٔ منبع تطبیق بده.")
+            warnings.append(ANSWER_SUGGESTED)
         if answer_status == "pending":
-            warnings.append("معنی فارسی در این بافت نیازمند تکمیل است.")
+            warnings.append(ANSWER_PENDING)
         if translation_status == "pending":
-            warnings.append("ترجمهٔ قابل‌استفادهٔ جملهٔ منبع آماده نیست.")
+            warnings.append(SOURCE_TRANSLATION_PENDING)
         content = CardContent(
             item=candidate.item, persian=answer, definition=definition,
             contextual_meaning=manual.get("contextual_meaning") or answer,
@@ -179,6 +188,7 @@ class Enricher:
             usage_note=curated.get("usage_note", ""), warnings=list(dict.fromkeys(warnings)),
             provenance=list(dict.fromkeys(provenance)),
             answer_status=answer_status, sentence_translation_status=translation_status,
+            example_translation_status=example_status, example_translations=extra_translations,
             etymology=lexical["etymology"], morphology=lexical["morphology"],
             morphology_note=lexical["morphology_note"], examples=examples, verse=lexical["verse"],
             synonyms=unique([*rule.get("synonyms", ()), *lexical["synonyms"]])[:8],

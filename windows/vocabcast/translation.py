@@ -5,6 +5,7 @@ import json
 import re
 import shutil
 import tempfile
+import unicodedata
 from collections import OrderedDict
 from pathlib import Path
 
@@ -14,11 +15,25 @@ from .models import check_cancel
 
 HPLT_NAME = "HPLT / OPUS English–Persian (local, int8)"
 M2M_NAME = "M2M100 418M (local, int8)"
+PERSIAN_SPELLING = str.maketrans({
+    "ي": "ی", "ى": "ی", "ك": "ک", "أ": "ا", "إ": "ا", "ؤ": "و", "\u200c": "", "\u0640": "",
+})
 
 
 def clean_persian(text):
     text = text.translate(str.maketrans("يكى", "یکی"))
     return re.sub(r"[ \t\u00a0]+", " ", text).strip()
+
+
+def persian_phrase_text(text):
+    """Normalize spelling and punctuation while keeping lexical word boundaries."""
+    text = unicodedata.normalize("NFKC", text).translate(PERSIAN_SPELLING)
+    text = re.sub(r"[\u064b-\u065f\u0670]", "", text)
+    return " " + " ".join(re.findall(r"[^\W_]+", text)) + " "
+
+
+def has_persian_phrase(text, alternatives):
+    return any(persian_phrase_text(phrase) in text for phrase in alternatives)
 
 
 class LocalTranslator:
@@ -148,17 +163,30 @@ class ContextTranslation:
 
         return re.sub(pattern, replacement, text, flags=re.I, count=1)
 
+    def acceptable(self, original, translation, rule):
+        phrase_text = persian_phrase_text(translation)
+        anchors = rule.get("anchors", ())
+        if anchors and not has_persian_phrase(phrase_text, anchors):
+            return False
+        checks = rule.get("translation_checks", ())
+        for check in checks:
+            if re.search(check["source"], original, re.I) and (
+                any(not has_persian_phrase(phrase_text, group) for group in check.get("require", ()))
+                or has_persian_phrase(phrase_text, check.get("forbid", ()))
+            ):
+                return False
+        return True
+
     def translate(self, text, *, rule=None, cancel=None):
-        if not text:
+        if not text or not self.engines:
             return "", "", False
         rule = rule or {}
-        anchors = [persian_key(anchor) for anchor in rule.get("anchors", ())]
-        rewritten = self.preserve_sense(text, rule)
-        first = ("", "", False)
-        for engine in self.engines:
-            # Prefer the original. Only retry a verified lexical paraphrase for
-            # a known contextual sense when the first output misses its meaning.
-            for sentence in dict.fromkeys((text, rewritten)):
+        variants = (
+            text, self.preserve_sense(text, rule),
+            *(self.preserve_sense(text, {"replacements": choices}) for choices in rule.get("alternatives", ())),
+        )
+        for sentence in dict.fromkeys(variants):
+            for engine in self.engines:
                 check_cancel(cancel)
                 try:
                     value = engine.translate(sentence, cancel=cancel)
@@ -168,9 +196,16 @@ class ContextTranslation:
                     continue
                 if not persian_key(value):
                     continue
+                patched = value
+                for repair in rule.get("translation_repairs", ()):
+                    if re.search(repair["source"], text, re.I):
+                        patched = re.sub(repair["target"], repair["replace"], patched, count=1)
+                if not self.acceptable(text, patched, rule):
+                    continue
                 name = getattr(engine, "name", "local machine translation")
-                if not first[0]:
-                    first = value, name, not anchors
-                if not anchors or any(anchor in persian_key(value) for anchor in anchors):
-                    return value, name + (" · sense-preserving English paraphrase" if sentence != text else ""), True
-        return first
+                if sentence != text:
+                    name += " · controlled English paraphrase"
+                if patched != value:
+                    name += " · contextual terminology correction"
+                return patched, name, True
+        return "", "", False

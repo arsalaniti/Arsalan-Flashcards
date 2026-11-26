@@ -1,6 +1,6 @@
 ; Per-user installation. No admin actions, hidden dependency installers or online bootstrap.
 #define MyAppName "VocabCast"
-#define MyAppVersion "0.3.0"
+#define MyAppVersion "0.3.1"
 #define MyAppExeName "VocabCast.exe"
 
 [Setup]
@@ -16,7 +16,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir=..\release
-OutputBaseFilename=VocabCast-0.3.0-Windows-x64-Setup
+OutputBaseFilename=VocabCast-0.3.1-Windows-x64-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

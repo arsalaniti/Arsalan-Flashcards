@@ -16,7 +16,7 @@
   },
   {
     "path": "vocabcast/assets/bilingual_senses.json",
-    "sha256": "976feb1ee1274f08e09302787c15f62c4226446393a33255b166f849daca0753",
+    "sha256": "5d34e1f464c13a7dcbe9fbe31c10a4bc1ef7a07f926968df2f28cf3d8790e0b9",
     "size": 26674
   },
   {
@@ -31,7 +31,7 @@
   },
   {
     "path": "vocabcast/assets/context-translation.json",
-    "sha256": "055d5bdfc7070a00eef3f5a9dc368f98f3ada38fc9022cb5f5da4ea209e62232",
+    "sha256": "f84c5495c0bb0b21f29b086c9b85084976d9e2d8296577434fe3ab7b821b5139",
     "size": 12758
   },
   {
@@ -66,7 +66,7 @@
   },
   {
     "path": "vocabcast/assets/locales/en.json",
-    "sha256": "545eba6e1c9405c099d13d180d591537b68c1d9fd441b20d22e5bd6f67b66f00",
+    "sha256": "0a167cd5057e438d7609f65ef7486a669fe2ebfaaabf576418089af28a865016",
     "size": 25255
   },
   {
@@ -146,7 +146,7 @@
   },
   {
     "path": "vocabcast/assets/word-structure.json",
-    "sha256": "d2d2325a32797a468d5fa8b65b70c332457502feadc7918f7d0de00d8afe8db7",
+    "sha256": "9f68016a307becf16109cc71a7a6d0545c3ce58d0381f547c2910deb2f58fc46",
     "size": 4811
   }
 ]

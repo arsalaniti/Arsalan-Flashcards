@@ -462,7 +462,9 @@
         "river",
         "ocean",
         "water",
-        "sea"
+        "sea",
+        "downstream",
+        "upstream"
       ],
       "sense_ids": [
         "current.n.02"
@@ -856,6 +858,24 @@
       "literal_en": "to split frozen water into pieces",
       "literal_fa": "تکه‌تکه کردن آب یخ‌زده",
       "usage_note": "اینجا یخ واقعی شکسته می‌شود؛ کاربرد اجتماعیِ شروع ارتباط صمیمی متفاوت است."
+    },
+    "flat.shape": {
+      "item": "flat",
+      "pos": "adjective",
+      "definition": "having a level or smooth surface, without raised parts",
+      "persian": "صاف؛ هموار یا مسطح",
+      "example": "Put the paper on a flat surface.",
+      "example_fa": "کاغذ را روی سطحی صاف بگذار.",
+      "ambiguous": false,
+      "require_patterns": [
+        "\\bflat\\s+(?:surface|table|floor|plate|roof|board|ground)\\b"
+      ],
+      "exclude_patterns": [
+        "\\bflat\\s+(?:phone |car )?batter(?:y|ies)\\b"
+      ],
+      "sense_ids": [
+        "flat.s.01"
+      ]
     }
   }
 }

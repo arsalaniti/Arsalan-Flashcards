@@ -42,7 +42,7 @@ $checksums = foreach ($installer in $installers) {
 $checksums | Set-Content release\SHA256SUMS.txt -Encoding Ascii
 [ordered]@{
   target = 'Windows x64'
-  application_version = '0.3.0'
+  application_version = '0.3.1'
   installer_compiled = $true
   unit_tests_run = !$SkipTests
   real_model_verification = 'Not run by build-windows.ps1; see acceptance reports from the optional verification jobs.'
