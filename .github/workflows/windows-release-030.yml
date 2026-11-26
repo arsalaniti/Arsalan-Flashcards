@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - 'windows/**'
-      - '.github/workflows/windows-release-030.yml'
   workflow_dispatch:
 
 permissions:
@@ -64,7 +63,7 @@ jobs:
         run: ./scripts/build-windows.ps1
       - name: Archive the source used for this installer
         run: |
-          git archive --format=zip --prefix=VocabCast/ -o release/VocabCast_0.3.0_Source.zip HEAD:windows
+          git -C .. archive --format=zip --prefix=VocabCast/ -o windows/release/VocabCast_0.3.0_Source.zip HEAD:windows
           if ($LASTEXITCODE -ne 0) { throw 'Source archive failed.' }
       - uses: actions/upload-artifact@v4
         with:
@@ -161,6 +160,10 @@ jobs:
         run: |
           set -euo pipefail
           tag=v0.3.0-windows
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          unzip -q installer/VocabCast_0.3.0_Source.zip -d "$stage"
+          (cd "$stage/VocabCast" && sha256sum --quiet -c SOURCE_SHA256SUMS.txt)
           if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$RELEASE_COMMIT" \
               --title 'VocabCast 0.3.0 · Windows x64' --prerelease \
