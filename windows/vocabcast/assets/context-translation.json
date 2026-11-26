@@ -40,6 +40,41 @@
     "example_translations": {
       "They will carry out an inspection next week.": "آن‌ها هفتهٔ آینده بازرسی را انجام می‌دهند.",
       "The team carried out the experiment twice.": "تیم آزمایش را دو بار انجام داد."
+    },
+    "editorial_rules": {
+      "carry out.literal": {
+        "anchors": [
+          "بیرون",
+          "خارج",
+          "خروج"
+        ],
+        "synonyms": [
+          "take outside",
+          "bring outside"
+        ],
+        "examples": [
+          "They carried the boxes out of the office.",
+          "Please carry the empty bags out."
+        ],
+        "example_translations": {
+          "They carried the boxes out of the office.": "آن‌ها جعبه‌ها را از دفتر بیرون بردند.",
+          "Please carry the empty bags out.": "لطفاً کیسه‌های خالی را بیرون ببر."
+        },
+        "pattern_replacements": {
+          "\\b(?P<verb>carr(?:y|ies|ied|ying))\\s+out\\s+(?P<object>(?:(?:the|a|an|some|this|those|that|these|their|his|her|our|your|my)\\s+)?(?:(?:empty|heavy|large|small|cardboard|several|two|three|full|plastic|wooden|metal)\\s+){0,2}(?:boxes|box|bags?|luggage|furniture|garbage))\\b": "\\g<verb> \\g<object> outside"
+        },
+        "translation_checks": [
+          {
+            "source": "\\b(?:box|boxes|bags?)\\b",
+            "forbid": [
+              "جعبه‌ها را انجام دادند",
+              "جعبه ها را انجام دادند",
+              "کیسه‌ها را اجرا کردند",
+              "کیسه ها را اجرا کردند"
+            ]
+          }
+        ]
+      }
     }
   },
   "break even": {

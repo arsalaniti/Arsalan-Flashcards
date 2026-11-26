@@ -832,13 +832,10 @@
       "example": "They carried the boxes out of the office.",
       "example_fa": "آن‌ها جعبه‌ها را از دفتر بیرون بردند.",
       "ambiguous": false,
-      "require_context": [
-        "box",
-        "furniture",
-        "garbage",
-        "bag"
-      ],
-      "usage_note": "در این جمله carry out معنی واقعیِ بیرون بردن دارد؛ کاربرد اجرای یک برنامه یا کار متفاوت است."
+      "usage_note": "در این جمله carry out معنی واقعیِ بیرون بردن دارد؛ کاربرد اجرای یک برنامه یا کار متفاوت است.",
+      "require_patterns": [
+        "\\bcarr(?:y|ies|ied|ying)\\s+(?:out\\s+(?:(?:the|a|an|some|this|those|that|these|their|his|her|our|your|my)\\s+)?(?:(?:empty|heavy|large|small|cardboard|several|two|three|full|plastic|wooden|metal)\\s+){0,2}(?:boxes|box|bags?|luggage|furniture|garbage)|(?:(?:the|a|an|some|this|those|that|these|their|his|her|our|your|my)\\s+)?(?:(?:empty|heavy|large|small|cardboard|several|two|three|full|plastic|wooden|metal)\\s+){0,2}(?:boxes|box|bags?|luggage|furniture|garbage)\\s+out)\\b"
+      ]
     },
     "break the ice.literal": {
       "item": "break the ice",

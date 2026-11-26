@@ -16,7 +16,7 @@
   },
   {
     "path": "vocabcast/assets/bilingual_senses.json",
-    "sha256": "5d34e1f464c13a7dcbe9fbe31c10a4bc1ef7a07f926968df2f28cf3d8790e0b9",
+    "sha256": "3e71ddc4b6b4bbe6dd4e42fb079f68d242022461a46a6695279e7f72fff5b31a",
     "size": 26674
   },
   {
@@ -31,7 +31,7 @@
   },
   {
     "path": "vocabcast/assets/context-translation.json",
-    "sha256": "f84c5495c0bb0b21f29b086c9b85084976d9e2d8296577434fe3ab7b821b5139",
+    "sha256": "61420c4c47d8340e937da79cb107f253b05bb46dd0ecc4dd880539282946eb35",
     "size": 12758
   },
   {

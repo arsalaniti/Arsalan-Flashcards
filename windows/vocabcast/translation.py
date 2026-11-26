@@ -138,7 +138,9 @@ class ContextTranslation:
         rule = self.lexicon.context_glossary.get(candidate.item)
         if not rule or candidate.extra.get("manual", {}).get("definition"):
             return {}
-        if rule.get("editorial_id") and rule["editorial_id"] != candidate.extra.get("editorial_id"):
+        editorial_id = candidate.extra.get("editorial_id")
+        rule = rule.get("editorial_rules", {}).get(editorial_id, rule)
+        if rule.get("editorial_id") and rule["editorial_id"] != editorial_id:
             return {}
         if rule.get("require") and not (self.lexicon.context_words(candidate.sentence) & set(rule["require"])):
             return {}
@@ -150,6 +152,10 @@ class ContextTranslation:
         return rule
 
     def preserve_sense(self, text, rule):
+        for pattern, replacement in rule.get("pattern_replacements", {}).items():
+            revised, count = re.subn(pattern, replacement, text, count=1, flags=re.I)
+            if count:
+                return revised
         replacements = rule.get("replacements", {})
         if not replacements:
             return text
@@ -170,7 +176,7 @@ class ContextTranslation:
             return False
         checks = rule.get("translation_checks", ())
         for check in checks:
-            if re.search(check["source"], original, re.I) and (
+            if re.search(check["source"], original.replace("’", "'"), re.I) and (
                 any(not has_persian_phrase(phrase_text, group) for group in check.get("require", ()))
                 or has_persian_phrase(phrase_text, check.get("forbid", ()))
             ):

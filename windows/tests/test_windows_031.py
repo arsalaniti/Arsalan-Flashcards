@@ -109,3 +109,18 @@ def test_prefix_hyphen_uses_left_to_right_order():
         {"part": "un-", "meaning_fa": "نفی", "meaning_en": "negation"},
     ]})
     assert '<p dir="ltr"><b>un-</b></p>' in html
+
+
+def test_same_sentence_can_contain_both_physical_carriage_and_an_experiment(pipeline):
+    text = "They carried out the heavy boxes after the experiment."
+    literal = batch_candidate(pipeline, text, "carry out")
+    assert literal.extra["editorial_id"] == "carry out.literal"
+    engine = SampleTranslator({
+        text: "آنها جعبه‌های سنگین را بعد از آزمایش انجام دادند.",
+        "They carried the heavy boxes outside after the experiment.": "آنها جعبه‌های سنگین را بعد از آزمایش بیرون بردند.",
+    })
+    enricher = Enricher(pipeline.lexicon, engine)
+    assert enricher.generate_batch(literal, "Science").source_translation.endswith("بیرون بردند.")
+    task = batch_candidate(pipeline, "We carried out an inspection of the boxes.", "carry out")
+    assert task.extra["editorial_id"] != "carry out.literal"
+    assert "انجام" in enricher.preview_meaning(task)
